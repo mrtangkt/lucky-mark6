@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lucky-mark6-v1';
+const CACHE_NAME = 'lucky-mark6-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -49,7 +49,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell uses stale-while-revalidate
+  // index.html / navigation uses network-first so UI updates show up immediately
+  if (req.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('/')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Static assets use stale-while-revalidate
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

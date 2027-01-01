@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-幸運六合彩 — 自動抓取歷史開獎數據、更新 history.json、
+幸運六合彩 — 自動抓取歷史開獎數據、修正官方期號基準、更新 history.json、
 並透過私人 GitHub Gist (tickets.json) 自動對獎及經 ntfy 僅於中獎時推送手機彈窗。
 """
 
@@ -19,6 +19,21 @@ from bs4 import BeautifulSoup
 HKT = timezone(timedelta(hours=8))
 HISTORY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "history.json")
 MIN_49_BALL_DATE = "2002/07/04"  # 香港六合彩轉用 49 個號碼時期
+
+# 馬會官方期號校準表（修正舊 seed 基準少 2 期之誤差）
+# 由 bet.hkjc.com 實際截圖核對；該年份其餘未列明期號會自動由最近官方校準點前後推算。
+OFFICIAL_ISSUE_ANCHORS = {
+    "2026/12/27": "26/137",
+    "2026/12/24": "26/136",
+    "2026/12/22": "26/135",
+    "2026/12/19": "26/134",
+    "2026/12/17": "26/133",
+    "2026/12/15": "26/132",
+    "2026/12/12": "26/131",
+    "2026/12/10": "26/130",
+    "2026/12/08": "26/129",
+}
+ANCHORED_YEARS = {d[:4] for d in OFFICIAL_ISSUE_ANCHORS}
 
 HEADERS = {
     "User-Agent": (
@@ -88,7 +103,6 @@ def parse_draws_from_html(html):
         cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
         if len(cells) < 2:
             continue
-        row_text = " | ".join(cells)
 
         # 必須含有有效開獎日期
         date_str = None
@@ -102,11 +116,10 @@ def parse_draws_from_html(html):
         if not date_str:
             continue
 
-        # 嘗試抽取明確期號（例：26/135、2026/135 或 135 期）
+        # 嘗試抽取明確期號（例：26/137、2026/137 或 137 期）
         issue_str = ""
         for idx, ct in enumerate(cells):
             if idx == date_cell_idx:
-                # 排除日期本身之後再找
                 cleaned = re.sub(r"\d{2,4}[/\-.]\d{1,2}[/\-.]\d{1,2}", "", ct)
             else:
                 cleaned = ct
@@ -119,12 +132,15 @@ def parse_draws_from_html(html):
                 issue_str = f"{im2.group(1)[-2:]}/{im2.group(2)}"
                 break
 
-        # 從非日期儲存格抽取號碼，若所有號碼與日期同列則以剝除日期後的文字解析
+        # 若有官方校準表，優先採用官方期號
+        if date_str in OFFICIAL_ISSUE_ANCHORS:
+            issue_str = OFFICIAL_ISSUE_ANCHORS[date_str]
+
+        # 從非日期儲存格抽取號碼
         num_chunks = []
         for idx, ct in enumerate(cells):
             if idx == date_cell_idx:
                 continue
-            # 略過明顯係期號或獎金銀碼的欄位
             if issue_str and ct.strip() == issue_str:
                 continue
             if re.search(r"[,，]\s*\d{3}\b", ct) and "$" in ct:
@@ -132,17 +148,13 @@ def parse_draws_from_html(html):
             num_chunks.append(ct)
 
         num_text = " ".join(num_chunks)
-        # 剝除期號字串，避免期號數字混入波號
         if issue_str:
             num_text = num_text.replace(issue_str, " ")
-        # 剝除星期或「期」字樣前嘅數字（如「第135期」）
         num_text = re.sub(r"第\s*\d+\s*期", " ", num_text)
         num_text = re.sub(r"\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2}", " ", num_text)
-        # 剝除括號內常見星期說明
         num_text = re.sub(r"[（(][^）)]{1,6}[）)]", " ", num_text)
 
         tokens = re.findall(r"(?<!\d)(\d{1,2})(?!\d)", num_text)
-        # 過濾出連續 7 個不重複嘅 1..49 號碼
         valid_nums = []
         for tok in tokens:
             val = int(tok)
@@ -159,7 +171,6 @@ def parse_draws_from_html(html):
         if special in nums:
             continue
 
-        # 確認沒有超長數字字串污染
         if date_str < MIN_49_BALL_DATE:
             continue
 
@@ -233,7 +244,6 @@ def scrape_draws(mode="update", max_pages=150, existing_keys=None):
             else:
                 consecutive_empty = 0
 
-            # update 模式下若第 1 頁已經見到好多已知舊期即停
             if mode == "update":
                 break
             time.sleep(0.8)
@@ -259,23 +269,38 @@ def load_history():
 
 
 def assign_missing_issues(draws):
-    """為沒有明確期號嘅舊紀錄按年份由舊至新補齊 YY/NNN 格式（保留已有真實期號）。"""
+    """
+    為開獎紀錄按年份由舊至新補齊／校準 YY/NNN 期號：
+    - 跨年（如 2027/01/02）獨立由 001 起計（27/001）。
+    - 對已有官方校準點之年份（如 2026），強制清除舊推算值並由官方校準點前後重新推算，
+      以徹底修正舊版少 2 期嘅偏差。
+    """
     by_year = {}
     for d in draws:
         y = d["date"][:4]
         by_year.setdefault(y, []).append(d)
 
     for y, items in by_year.items():
-        # 舊到新排序
         items.sort(key=lambda x: x["date"])
         yy = y[-2:]
-        # 若年份內已有真實期號，先向前回推補齊缺失期號，其餘再往後順延
+
+        # 若該年份內包含官方校準表日期，強制用校準點覆寫並清除其他推算期號
+        if y in ANCHORED_YEARS:
+            has_anchor_in_items = any(it["date"] in OFFICIAL_ISSUE_ANCHORS for it in items)
+            if has_anchor_in_items:
+                for it in items:
+                    if it["date"] in OFFICIAL_ISSUE_ANCHORS:
+                        it["issue"] = OFFICIAL_ISSUE_ANCHORS[it["date"]]
+                    else:
+                        it["issue"] = ""
+
         known = []
         for idx, item in enumerate(items):
             iss = (item.get("issue") or "").strip()
             m = re.match(r"^\d{2}/(\d{3})$", iss)
             if m:
                 known.append((idx, int(m.group(1))))
+
         if known:
             first_idx, first_no = known[0]
             for j in range(first_idx - 1, -1, -1):
@@ -290,8 +315,9 @@ def assign_missing_issues(draws):
                     cur_no = int(m.group(1))
                 else:
                     cur_no += 1
-                    items[idx]["issue"] = f"{yy}/{cur_no:03d}"
+                items[idx]["issue"] = f"{yy}/{cur_no:03d}"
         else:
+            # 跨年新一年（例如 2027）自然從 27/001 開始順序編號
             for idx, item in enumerate(items, start=1):
                 item["issue"] = f"{yy}/{idx:03d}"
     return draws
@@ -299,6 +325,10 @@ def assign_missing_issues(draws):
 
 def merge_and_save_history(existing_data, new_draws, used_source):
     existing_draws = existing_data.get("draws", [])
+    old_issues = {
+        (d["date"], tuple(sorted(int(x) for x in d["nums"])), int(d["special"])): (d.get("issue") or "").strip()
+        for d in existing_draws
+    }
     by_key = {}
 
     for d in existing_draws:
@@ -325,6 +355,8 @@ def merge_and_save_history(existing_data, new_draws, used_source):
                 "special": sp,
             }
             added_count += 1
+        elif d["date"] in OFFICIAL_ISSUE_ANCHORS:
+            by_key[key]["issue"] = OFFICIAL_ISSUE_ANCHORS[d["date"]]
         elif not by_key[key]["issue"] and d.get("issue"):
             by_key[key]["issue"] = d["issue"].strip()
 
@@ -332,7 +364,14 @@ def merge_and_save_history(existing_data, new_draws, used_source):
     merged = assign_missing_issues(merged)
     merged.sort(key=lambda x: (x["date"], x.get("issue", "")), reverse=True)
 
-    changed = (added_count > 0) or (len(merged) != len(existing_draws))
+    # 檢查期號有否經校準更動，確保修正後即使冇新期都會寫回 history.json
+    issues_fixed = 0
+    for d in merged:
+        key = (d["date"], tuple(d["nums"]), d["special"])
+        if key in old_issues and old_issues[key] != d["issue"]:
+            issues_fixed += 1
+
+    changed = (added_count > 0) or (len(merged) != len(existing_draws)) or (issues_fixed > 0)
     payload = {
         "updated_at": now_hkt_iso() if changed else existing_data.get("updated_at", now_hkt_iso()),
         "source": used_source or existing_data.get("source", "seed"),
@@ -341,7 +380,7 @@ def merge_and_save_history(existing_data, new_draws, used_source):
     if changed or not os.path.exists(HISTORY_PATH):
         with open(HISTORY_PATH, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
-        print(f"[history] Saved {len(merged)} draws (added {added_count}).")
+        print(f"[history] Saved {len(merged)} draws (added {added_count}, issues_fixed {issues_fixed}).")
     else:
         print(f"[history] No new draws added. Total remains {len(merged)}.")
     return payload, added_count
@@ -482,7 +521,6 @@ def sync_gist_and_notify(draws):
         print("[gist] No saved tickets.")
         return
 
-    # 舊至新排序方便依序對獎
     draws_asc = sorted(draws, key=lambda x: (x["date"], x.get("issue", "")))
     changed = False
     pending_notifications = []
@@ -493,25 +531,19 @@ def sync_gist_and_notify(draws):
         tid = str(ticket.get("id", ""))
         duration = max(1, int(ticket.get("duration", 1)))
         base_date = ticket.get("baseDrawDate", "")
-        base_issue = ticket.get("baseDrawIssue", "")
-
-        qualifying = []
-        for d in draws_asc:
-            if not base_date:
-                qualifying.append(d)
-            elif d["date"] > base_date:
-                qualifying.append(d)
-            elif d["date"] == base_date and base_issue and d.get("issue", "") > base_issue:
-                qualifying.append(d)
-        qualifying = qualifying[:duration]
+        # 修正：僅以開獎日期判斷基準期之後的攪珠，避免期號校準後（26/135 -> 26/137）誤判同日舊期為新期
+        qualifying = [d for d in draws_asc if (not base_date or d["date"] > base_date)][:duration]
 
         checked_map = ticket.get("checkedDraws", {}) or {}
+        notify_enabled = ticket.get("notifyEnabled", True) is not False
+
         for d in qualifying:
             dkey = f"{d['date']}|{d.get('issue', '')}"
+            # 亦檢查有否同日期已對獎（防止期號修正後重複記錄）
+            same_date_exists = any(k.startswith(f"{d['date']}|") for k in checked_map)
             counts, fixed_payout = check_ticket_against_draw(ticket, d)
             won = len(counts) > 0
-            existing_rec = checked_map.get(dkey)
-            if not existing_rec:
+            if not same_date_exists:
                 checked_map[dkey] = {
                     "issue": d.get("issue", ""),
                     "date": d["date"],
@@ -526,10 +558,11 @@ def sync_gist_and_notify(draws):
                 if won:
                     ticket["hasUnreadWin"] = True
                     ticket["lastWinSummary"] = f"第 {d.get('issue', d['date'])} 期：{format_prize_summary(counts, fixed_payout)}"
-            # 僅限中獎且尚未通知過
-            nkey = f"{tid}::{dkey}"
-            if won and nkey not in notified_keys:
-                pending_notifications.append((nkey, ticket, d, counts, fixed_payout))
+                # 僅限開啟通知、有中獎且尚未通知過
+                nkey = f"{tid}::{d['date']}"
+                legacy_nkey = f"{tid}::{dkey}"
+                if notify_enabled and won and nkey not in notified_keys and legacy_nkey not in notified_keys:
+                    pending_notifications.append((nkey, ticket, d, counts, fixed_payout))
 
         ticket["checkedDraws"] = checked_map
         ticket["checkedCount"] = len(checked_map)
@@ -538,7 +571,6 @@ def sync_gist_and_notify(draws):
             ticket["status"] = "completed"
             changed = True
 
-    # 發送 ntfy 通知（僅限中獎！）
     if pending_notifications and ntfy_topic:
         for nkey, ticket, d, counts, fixed_payout in pending_notifications:
             title = f"🎉 幸運六合彩中獎！第 {d.get('issue', d['date'])} 期"
@@ -591,8 +623,8 @@ def main():
 
     new_draws, used_source = scrape_draws(mode=args.mode, max_pages=args.max_pages, existing_keys=existing_keys)
     if not new_draws:
-        print("[warn] Scraper returned 0 draws — keeping existing history.json untouched.")
-        merged_payload = existing
+        print("[warn] Scraper returned 0 draws — applying issue anchor check on existing history.json.")
+        merged_payload, _ = merge_and_save_history(existing, [], existing.get("source"))
     else:
         merged_payload, _ = merge_and_save_history(existing, new_draws, used_source)
 
