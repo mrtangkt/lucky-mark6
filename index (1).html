@@ -1,0 +1,4016 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="幸運六合彩" />
+  <title>幸運六合彩</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --fs: 16px;
+      --bg: #f3f6f8;
+      --card: #ffffff;
+      --ink: #16242d;
+      --muted: #5a6d79;
+      --line: #d9e2e8;
+      --primary: #0f4c5c;
+      --primary-2: #146c78;
+      --primary-soft: #e6f3f5;
+      --blue-btn: #2e6f9e;
+      --blue-btn-hover: #276089;
+      --blue-btn-active: #245a82;
+      --blue-soft: #eaf3fa;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --ball-red: #dc2626;
+      --ball-blue: #2563eb;
+      --ball-green: #16a34a;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 76, 92, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: var(--fs);
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 0 calc(84px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
+    }
+
+    /* Header & Font Switcher */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 8px 10px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 1.08em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.78em;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .icon-btn.has-win {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .red-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      flex-shrink: 0;
+    }
+
+    .font-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 7px;
+      background: #edf2f5;
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .font-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 5px 2px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .font-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Main Content & Cards */
+    .main {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .card.highlight {
+      border-color: #99cbd3;
+      background: #f6fbfc;
+    }
+
+    .card.warn {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .card.win-card {
+      border-color: #f87171;
+      background: #fff5f5;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1.02em;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .muted { color: var(--muted); font-size: 0.86em; }
+    .small { font-size: 0.84em; }
+    .tiny { font-size: 0.78em; }
+    .bold { font-weight: 700; }
+
+    /* Status Strip */
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--primary-soft);
+      border: 1px solid #bcdbe0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.83em;
+      color: var(--primary);
+    }
+
+    .notice-box {
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.83em;
+      line-height: 1.45;
+      margin-top: 6px;
+    }
+    .notice-box.amber { background: var(--accent-soft); border: 1px solid #fcd34d; color: #78350f; }
+    .notice-box.blue { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+    .notice-box.green { background: var(--ok-soft); border: 1px solid #86efac; color: #14532d; }
+    .notice-box.red { background: var(--danger-soft); border: 1px solid #fca5a5; color: #7f1d1d; }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 10px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      font-size: 0.9em;
+      margin-bottom: 5px;
+    }
+
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .param-pair {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      align-items: end;
+    }
+    .param-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.86em;
+      font-weight: 700;
+    }
+    .param-box input {
+      width: 100%;
+      text-align: center;
+    }
+
+    input[type="number"], input[type="text"], input[type="password"], input[type="date"], select {
+      border: 1px solid #c3d0d9;
+      border-radius: 9px;
+      padding: 7px 9px;
+      background: #fff;
+      width: auto;
+      max-width: 100%;
+    }
+    input[type="text"].full, input[type="password"].full, input[type="number"].full {
+      width: 100%;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .num-sm { width: 72px; text-align: center; }
+    .num-md { width: 96px; text-align: center; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.88em;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+      max-width: 100%;
+      white-space: normal;
+      word-break: break-word;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn.teal {
+      background: var(--primary-2);
+      border-color: var(--primary-2);
+      color: #fff;
+    }
+    /* 中度藍底白字常用掣（#2E6F9E） */
+    .btn.blue {
+      background: var(--blue-btn);
+      border-color: var(--blue-btn);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(46, 111, 158, 0.25);
+    }
+    .btn.blue:hover {
+      background: var(--blue-btn-hover);
+      border-color: var(--blue-btn-hover);
+    }
+    .btn.blue:active {
+      background: var(--blue-btn-active);
+      border-color: var(--blue-btn-active);
+    }
+    .btn.blue:disabled {
+      background: #9fb8cb;
+      border-color: #9fb8cb;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+    .btn.amber {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.danger {
+      background: #fff;
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+    .btn.soft {
+      background: var(--primary-soft);
+      border-color: #bcdbe0;
+      color: var(--primary);
+    }
+    .btn.full { width: 100%; }
+    .btn.sm { padding: 5px 9px; font-size: 0.8em; border-radius: 8px; }
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .seg-grid.two { grid-template-columns: repeat(2, 1fr); }
+    .seg-grid.three { grid-template-columns: repeat(3, 1fr); }
+    .seg-grid.four { grid-template-columns: repeat(4, 1fr); }
+    .seg-grid.five { grid-template-columns: repeat(5, 1fr); }
+
+    .seg-btn {
+      border: 1px solid #c9d5de;
+      background: #f8fafb;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-weight: 700;
+      font-size: 0.82em;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Lucky trigger */
+    .lucky-trigger-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lucky-trigger-btn {
+      flex: 1;
+      justify-content: space-between;
+      border: 1.5px solid #96bdd9;
+      background: var(--blue-soft);
+      color: #1e4d70;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88em;
+    }
+
+    /* Multi-group selection rows */
+    .grp-row {
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 7px 8px;
+      margin-bottom: 6px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .grp-row:last-child { margin-bottom: 0; }
+    .grp-row.selected {
+      background: var(--blue-soft);
+      border-color: var(--blue-btn);
+    }
+    .grp-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      font-size: 0.78em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #b5c7d4;
+      background: #fff;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .grp-row.selected .grp-chk {
+      background: var(--blue-btn);
+      border-color: var(--blue-btn);
+      color: #fff;
+    }
+
+    .pool-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--blue-soft);
+      border: 1px solid #96bdd9;
+      color: #1e4d70;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 0.82em;
+      margin-bottom: 6px;
+    }
+
+    /* Balls */
+    .balls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .ball {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.05em;
+      height: 2.05em;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 0.86em;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .ball.red { background: var(--ball-red); }
+    .ball.blue { background: var(--ball-blue); }
+    .ball.green { background: var(--ball-green); }
+    .ball.special {
+      outline: 2px solid #f59e0b;
+      outline-offset: 1px;
+    }
+    .ball.hit {
+      box-shadow: 0 0 0 3px #facc15, inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .ball.sm {
+      width: 1.85em;
+      height: 1.85em;
+      font-size: 0.78em;
+    }
+    .plus-sign {
+      font-weight: 800;
+      color: var(--muted);
+      padding: 0 1px;
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.76em;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.teal { background: var(--primary-soft); color: var(--primary); }
+    .badge.red { background: var(--danger-soft); color: var(--danger); }
+    .badge.green { background: var(--ok-soft); color: var(--ok); }
+    .badge.amber { background: var(--accent-soft); color: #92400e; }
+    .badge.gray { background: #e5ecf0; color: #475569; }
+    .badge.blue { background: #dbeafe; color: #1d4ed8; }
+
+    /* Ticket & KPI Cards */
+    .ticket-box {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px;
+      background: #fbfdfe;
+      margin-top: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      background: #fff;
+      text-align: center;
+    }
+    .kpi.span-2 { grid-column: span 2; }
+    .kpi-label { font-size: 0.76em; color: var(--muted); }
+    .kpi-val { font-size: 1.06em; font-weight: 800; color: var(--primary); margin-top: 2px; word-break: break-word; }
+    .kpi-sub { font-size: 0.72em; color: var(--muted); margin-top: 2px; }
+
+    /* Bars */
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .bar-row:last-child { border-bottom: none; }
+    .bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.84em;
+    }
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary-2);
+    }
+    .grp-row.selected .bar-fill { background: var(--blue-btn); }
+    .bar-fill.red { background: var(--ball-red); }
+    .bar-fill.blue { background: var(--ball-blue); }
+    .bar-fill.green { background: var(--ball-green); }
+    .bar-fill.amber { background: var(--accent); }
+
+    /* Number Picker Grid */
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .pick-cell {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 7px 2px;
+      background: #fff;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      font-weight: 700;
+      font-size: 0.84em;
+    }
+    .pick-cell .cnt {
+      font-size: 0.72em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .pick-cell.selected {
+      background: var(--blue-btn);
+      border-color: var(--blue-btn);
+      color: #fff;
+    }
+    .pick-cell.selected .cnt { color: #e2f0fa; }
+    .pick-cell.c-red { border-bottom: 3px solid var(--ball-red); }
+    .pick-cell.c-blue { border-bottom: 3px solid var(--ball-blue); }
+    .pick-cell.c-green { border-bottom: 3px solid var(--ball-green); }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82em;
+    }
+    th, td {
+      padding: 6px 5px;
+      border-bottom: 1px solid #e5edf2;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #eef4f7;
+      color: var(--primary);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+
+    /* Progress bar for saved tickets */
+    .prog-track {
+      width: 100%;
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--primary-2);
+      border-radius: 999px;
+    }
+    .prog-fill.done { background: var(--ok); }
+
+    /* Schedule list inside saved ticket */
+    .sched-box {
+      margin-top: 8px;
+      border: 1px solid #d5e3ea;
+      border-radius: 10px;
+      background: #f8fbfc;
+      padding: 8px;
+    }
+    .sched-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 5px 0;
+      border-bottom: 1px dashed #d9e2e8;
+      font-size: 0.8em;
+    }
+    .sched-row:last-child { border-bottom: none; }
+
+    /* Sub-tabs (Tab 3) */
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #e7eef2;
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.8em;
+      padding: 7px 3px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .subtab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 680px;
+      background: rgba(255, 255, 255, 0.98);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .nav-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.15;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1.1; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-dot {
+      position: absolute;
+      top: 2px;
+      right: calc(50% - 16px);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+
+    /* Toggle checkbox row inside modal */
+    .notify-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 1.5px solid #96bdd9;
+      background: var(--blue-soft);
+      border-radius: 10px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .notify-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--blue-btn);
+      flex-shrink: 0;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 30, 40, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+    .modal h3 {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: 1.05em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .save-preview-balls {
+      background: #f8fbfd;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      max-width: calc(100% - 24px);
+      width: 420px;
+      background: #16242d;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.86em;
+      font-weight: 700;
+      text-align: center;
+      z-index: 120;
+      transition: transform 0.22s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.win { background: #b91c1c; }
+
+    .divider { border: none; border-top: 1px solid var(--line); margin: 10px 0; }
+    .history-item {
+      border-bottom: 1px solid #e6edf2;
+      padding: 9px 0;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.83em;
+      margin-bottom: 5px;
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      border: 1px solid #96bdd9;
+      color: #1e4d70;
+      font-weight: 700;
+      font-size: 0.8em;
+      cursor: pointer;
+    }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e5edf2;
+      font-size: 0.83em;
+      flex-wrap: wrap;
+    }
+    .rank-row:last-child { border-bottom: none; }
+
+    /* ==================== TAB: 統計 (1-49 活躍熱度排行) ==================== */
+    .stats-tab .stats-ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stats-tab .stats-ctrl-label {
+      font-weight: 700;
+      font-size: 0.88em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .stats-tab .stats-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.84em;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.2;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .stats-tab .stats-pill-btn.active {
+      background: #166534;
+      border-color: #166534;
+      color: #ffffff;
+    }
+    .stats-tab .stats-pill-btn .stats-rm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.12);
+      color: inherit;
+      font-size: 0.9em;
+      line-height: 1;
+      margin-left: 2px;
+    }
+    .stats-tab .stats-pill-btn.active .stats-rm {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .stats-tab .stats-custom-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .stats-tab .stats-custom-input {
+      width: 96px;
+      min-width: 90px;
+      flex-shrink: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.86em;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .stats-tab .stats-add-btn {
+      border: 1px solid #166534;
+      background: #166534;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.84em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .stats-tab .stats-add-btn:active {
+      transform: scale(0.97);
+    }
+    .stats-tab .stats-toggle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      margin-bottom: 8px;
+    }
+    .stats-tab .stats-switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.86em;
+      color: #14532d;
+      cursor: pointer;
+      user-select: none;
+    }
+    .stats-tab .stats-switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .stats-tab .stats-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .stats-tab .stats-slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    .stats-tab .stats-slider::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s;
+    }
+    .stats-tab .stats-switch input:checked + .stats-slider {
+      background: #166534;
+    }
+    .stats-tab .stats-switch input:checked + .stats-slider::before {
+      transform: translateX(18px);
+    }
+    .stats-tab .stats-legend {
+      font-size: 0.78em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    .stats-tab .stats-note {
+      font-size: 0.78em;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
+    }
+    .stats-tab .stats-summary {
+      font-size: 0.84em;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .stats-tab .stats-th-sort {
+      cursor: pointer;
+      user-select: none;
+    }
+    .stats-tab .stats-th-sort:hover {
+      background: #e2edf3;
+    }
+    .stats-tab .stats-sort-arrow {
+      font-size: 0.78em;
+      margin-left: 2px;
+      opacity: 0.45;
+    }
+    .stats-tab .stats-th-sort.sorted .stats-sort-arrow {
+      opacity: 1;
+      color: #166534;
+    }
+    .stats-tab .stats-num-cell {
+      font-weight: 800;
+      font-size: 0.96em;
+      color: var(--ink);
+    }
+    /* High-contrast pill badges for 活躍熱度 % */
+    .stats-tab .heat-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .stats-tab .heat-pill-high {
+      color: #166534 !important;
+      background: #dcfce7 !important;
+      border: 1px solid #86efac !important;
+    }
+    .stats-tab .heat-pill-mid {
+      color: #4b5563 !important;
+      background: #f3f4f6 !important;
+      border: 1px solid #e5e7eb !important;
+    }
+    .stats-tab .heat-pill-low {
+      color: #b91c1c !important;
+      background: #fee2e2 !important;
+      border: 1px solid #fca5a5 !important;
+    }
+    .stats-tab .stats-highlight-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .stats-tab .stats-highlight-title {
+      font-weight: 700;
+      font-size: 0.85em;
+      color: #14532d;
+      margin-bottom: 7px;
+    }
+    .stats-tab .stats-max-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .stats-tab .stats-max-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 0.84em;
+    }
+    .stats-tab .stats-inter-balls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .stats-tab .stats-inter-ball {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #166534;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.86em;
+    }
+    .stats-tab .stats-sub-title {
+      font-weight: 800;
+      font-size: 0.88em;
+      color: var(--primary);
+      margin: 8px 0 6px;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <img src="./icon-192.png" alt="幸運六合彩" onerror="this.style.display='none'" />
+        <span>幸運六合彩</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnTopSaved" onclick="goSavedTab()">
+          🔔 跟進 <span id="topSavedCount">0</span>
+          <span class="red-dot" id="topWinDot" style="display:none"></span>
+        </button>
+        <button class="icon-btn" onclick="openSettingsModal()">⚙️ 設定</button>
+      </div>
+    </div>
+    <div class="font-bar" role="group" aria-label="字體大小">
+      <button class="font-btn" data-fs="14" onclick="setFontSize(14)">細</button>
+      <button class="font-btn active" data-fs="16" onclick="setFontSize(16)">中</button>
+      <button class="font-btn" data-fs="18" onclick="setFontSize(18)">大</button>
+      <button class="font-btn" data-fs="20" onclick="setFontSize(20)">特大</button>
+      <button class="font-btn" data-fs="23" onclick="setFontSize(23)">超大</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ==================== TAB 1: LUCKY DRAW ==================== -->
+    <section id="tab-draw" class="tab-panel active">
+      <div class="status-strip" id="dataStatusStrip">
+        <span>⏳ 正在載入 history.json⋯</span>
+      </div>
+      <div id="seedWarnBox"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🎲 抽籤條件設定</span>
+          <span class="badge teal" id="periodBadge">近 20 期</span>
+        </div>
+
+        <!-- Analysis Period -->
+        <div class="field">
+          <div class="field-label">
+            <span>分析過往期數（1–100 期）</span>
+            <span class="row-wrap">
+              <input type="number" id="periodInput" class="num-sm" min="1" max="100" value="20" />
+              <span class="muted">期</span>
+            </span>
+          </div>
+          <input type="range" id="periodRange" min="1" max="100" value="20" />
+        </div>
+
+        <!-- Hot/Cold Mode -->
+        <div class="field">
+          <div class="field-label"><span>冷熱策略</span></div>
+          <div class="seg-grid">
+            <button class="seg-btn active" data-mode="hot" onclick="setDrawMode('hot')">🔥 淨熱門</button>
+            <button class="seg-btn" data-mode="cold" onclick="setDrawMode('cold')">❄️ 淨冷門</button>
+            <button class="seg-btn" data-mode="mix" onclick="setDrawMode('mix')">⚖️ 混合分析</button>
+          </div>
+          <div id="mixRatioPanel" style="display:none; margin-top:8px; background:#f5f9fb; border:1px solid #d5e4ec; border-radius:10px; padding:9px;">
+            <div class="field-label">
+              <span>熱門比例（冷門自動計算）</span>
+              <span class="row-wrap">
+                <input type="number" id="hotRatioInput" class="num-sm" min="0" max="100" value="70" />
+                <span class="small bold">%</span>
+              </span>
+            </div>
+            <input type="range" id="hotRatioRange" min="0" max="100" value="70" />
+            <div class="row-wrap" style="margin-top:6px;">
+              <button class="btn sm" onclick="setHotRatio(70)">70 / 30</button>
+              <button class="btn sm" onclick="setHotRatio(50)">50 / 50</button>
+              <button class="btn sm" onclick="setHotRatio(30)">30 / 70</button>
+            </div>
+            <div class="muted" id="mixSplitPreview" style="margin-top:5px;"></div>
+          </div>
+        </div>
+
+        <!-- Custom Range (Supports continuous OR multi-group pool) -->
+        <div class="field">
+          <div class="field-label">
+            <span>自訂抽籤範圍（1–49）</span>
+            <button class="btn sm" onclick="resetDrawRange()">重設 1–49</button>
+          </div>
+          <div id="multiPoolBanner" class="pool-banner" style="display:none;"></div>
+          <div class="row-wrap" id="continuousRangeRow">
+            <span>由</span>
+            <input type="number" id="rangeMin" class="num-sm" min="1" max="49" value="1" />
+            <span>至</span>
+            <input type="number" id="rangeMax" class="num-sm" min="1" max="49" value="49" />
+            <span class="muted" id="rangeCountLabel">（共 49 號）</span>
+          </div>
+        </div>
+
+        <!-- Lucky Numbers (Collapsed by default; opens 01-49 popup picker) -->
+        <div class="field">
+          <div class="field-label">
+            <span>心水號碼（選填，預設收埋）</span>
+            <button class="btn sm" onclick="clearLuckyNums()">清空</button>
+          </div>
+          <div class="lucky-trigger-row">
+            <button type="button" class="btn lucky-trigger-btn" onclick="openLuckyModal()">
+              <span>🎯 撳呢度選擇心水號碼（01–49）</span>
+              <span class="badge blue" id="luckyBtnBadge">已選 0 個</span>
+            </button>
+          </div>
+          <div class="chip-list" id="luckyChips"></div>
+          <div class="seg-grid two" style="margin-top:7px;">
+            <button class="seg-btn active" data-lmode="A" onclick="setLuckyMode('A')">A 鎖膽（每條必含）</button>
+            <button class="seg-btn" data-lmode="B" onclick="setLuckyMode('B')">B 加權撈埋</button>
+          </div>
+          <div class="muted" style="margin-top:4px;">做法一：如有心水字超出自訂範圍，系統仍會保留並提醒。</div>
+          <div id="outOfRangeNotice"></div>
+        </div>
+
+        <!-- Pick Size -->
+        <div class="field">
+          <div class="field-label"><span>每條字數（6–12）</span></div>
+          <select id="pickSize" style="width:100%;">
+            <option value="6" selected>6 字（單式 1 注）</option>
+            <option value="7">7 字（7 注）</option>
+            <option value="8">8 字（28 注）</option>
+            <option value="9">9 字（84 注）</option>
+            <option value="10">10 字（210 注）</option>
+            <option value="11">11 字（462 注）</option>
+            <option value="12">12 字（924 注）</option>
+          </select>
+        </div>
+
+        <!-- Ticket Count & Buy Draws (1-100) side-by-side -->
+        <div class="field">
+          <div class="param-pair">
+            <label class="param-box">
+              <span>條數（1–10 條）</span>
+              <input type="number" id="ticketCount" min="1" max="10" value="2" />
+            </label>
+            <label class="param-box">
+              <span>買幾多期（1–100 期）</span>
+              <input type="number" id="buyDrawsInput" min="1" max="100" value="1" />
+            </label>
+          </div>
+          <div class="notice-box blue" id="drawBudgetPreview" style="margin-top:7px;"></div>
+        </div>
+
+        <div class="field">
+          <div class="seg-grid two">
+            <button class="seg-btn active" data-stake="full" onclick="setStakeType('full')">全注 $10 / 注</button>
+            <button class="seg-btn" data-stake="half" onclick="setStakeType('half')">半注 $5 / 注</button>
+          </div>
+        </div>
+
+        <button class="btn primary full" onclick="runDraw()" style="padding:11px; font-size:0.98em;">🎲 立即幸運抽籤</button>
+      </div>
+
+      <!-- Draw Results (Unified single blue action button -> opens confirmation modal) -->
+      <div class="card" id="drawResultCard" style="display:none;">
+        <div class="card-title">
+          <span>✨ 抽籤結果</span>
+          <span class="badge gray" id="drawMetaBadge"></span>
+        </div>
+        <div class="btn-stack" style="margin-bottom:8px;">
+          <button class="btn blue full" style="padding:11px; font-size:0.94em;" onclick="openSaveModal('results')">➕ 全部加入跟進（有中先通知）</button>
+        </div>
+        <div id="drawResultsList"></div>
+      </div>
+
+      <!-- EV & Multi-Draw Analysis Card -->
+      <div class="card highlight" id="evCard" style="display:none;">
+        <div class="card-title">
+          <span>📐 中獎率與期望值分析</span>
+          <span class="badge teal" id="evMethodBadge">精確公式</span>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>連續買幾期（1–100 期，與上方同步）</span>
+            <span class="row-wrap">
+              <input type="number" id="multiDrawInput" class="num-sm" min="1" max="100" value="1" />
+              <span class="small bold">期</span>
+            </span>
+          </div>
+          <div class="seg-grid three">
+            <button class="seg-btn active" data-k="1" onclick="setMultiK(1)">1 期</button>
+            <button class="seg-btn" data-k="5" onclick="setMultiK(5)">5 期</button>
+            <button class="seg-btn" data-k="10" onclick="setMultiK(10)">10 期</button>
+            <button class="seg-btn" data-k="20" onclick="setMultiK(20)">20 期</button>
+            <button class="seg-btn" data-k="50" onclick="setMultiK(50)">50 期</button>
+            <button class="seg-btn" data-k="100" onclick="setMultiK(100)">100 期</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="evKpiGrid"></div>
+
+        <div class="notice-box blue" id="histBacktestBox"></div>
+
+        <hr class="divider" />
+
+        <div class="field">
+          <div class="field-label">
+            <span>預計頭獎彩池（選填·金多寶參考）</span>
+          </div>
+          <div class="row-wrap" style="margin-bottom:6px;">
+            <button class="btn sm active" id="jpNormal" onclick="setJackpotPreset(0)">普通期</button>
+            <button class="btn sm" id="jp50m" onclick="setJackpotPreset(50000000)">$5,000萬</button>
+            <button class="btn sm" id="jp100m" onclick="setJackpotPreset(100000000)">金多寶 $1億</button>
+          </div>
+          <div class="row-wrap">
+            <input type="number" id="jackpotInput" class="num-md" min="0" step="1000000" placeholder="自訂金額" style="flex:1;" />
+            <span class="small muted">港元</span>
+          </div>
+        </div>
+
+        <div id="evDetailBox"></div>
+
+        <button class="btn soft full" style="margin-top:8px;" onclick="sendFirstResultToChecker()">🔎 帶去對晒全部歷史期數</button>
+      </div>
+
+      <!-- Unified Tracking Summary Card (Replaces old separate draft bettingSlip) -->
+      <div class="card" id="unifiedSummaryCard">
+        <div class="card-title">
+          <span>📌 統一跟進清單（本機＋雲端）</span>
+          <span class="badge teal" id="homeSavedBadge">0 條跟進</span>
+        </div>
+        <div id="unifiedSummaryBody"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TREND ANALYSIS ==================== -->
+    <section id="tab-trend" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>📊 走勢統計範圍</span>
+          <span class="badge teal" id="trendRangeBadge">近 20 期</span>
+        </div>
+        <div class="row-wrap" style="justify-content:space-between;">
+          <span class="small bold">同步分析期數（1–100 期）：</span>
+          <input type="number" id="trendPeriodInput" class="num-sm" min="1" max="100" value="20" />
+        </div>
+        <div class="muted" id="trendMetaText" style="margin-top:5px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📏 號碼區間佔比分析（支援多選組別）</span>
+          <span class="badge blue" id="groupSelBadge">已選 0 組</span>
+        </div>
+        <div class="field">
+          <div class="field-label">
+            <span>分組數（2–10 組，自動均分）</span>
+            <input type="number" id="groupCountInput" class="num-sm" min="2" max="10" value="4" />
+          </div>
+          <div class="seg-grid five">
+            <button class="seg-btn" data-grp="2" onclick="setGroupCount(2)">2組</button>
+            <button class="seg-btn" data-grp="3" onclick="setGroupCount(3)">3組</button>
+            <button class="seg-btn active" data-grp="4" onclick="setGroupCount(4)">4組</button>
+            <button class="seg-btn" data-grp="5" onclick="setGroupCount(5)">5組</button>
+            <button class="seg-btn" data-grp="7" onclick="setGroupCount(7)">7組</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="seg-grid two">
+            <button class="seg-btn active" id="btnInclSp1" onclick="setGroupInclSpecial(true)">計埋特別號（7波）</button>
+            <button class="seg-btn" id="btnInclSp0" onclick="setGroupInclSpecial(false)">只計正碼（6波）</button>
+          </div>
+        </div>
+        <div class="muted tiny" style="margin-bottom:6px;">撳以下任何一組即可自由多選（可跳組，例：7 組入面任揀 3、5 或全部 7 組）：</div>
+        <div id="groupBars"></div>
+        <div class="row-wrap" style="margin-top:8px;">
+          <button class="btn sm" onclick="selectAllGroups()">全選</button>
+          <button class="btn sm" onclick="clearSelectedGroups()">清空</button>
+          <button class="btn blue sm" id="btnApplyGroups" style="flex:1;" onclick="applySelectedGroupsToDraw()" disabled>套用已選 0 組去抽籤</button>
+        </div>
+        <div class="notice-box blue" id="groupConclusion"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔥 熱門榜 Top 10（附 Z-Score 偏離）</span></div>
+        <div id="hotRankList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>❄️ 冷門榜 Bottom 10（附 Z-Score 偏離）</span></div>
+        <div id="coldRankList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🎨 單雙・大小・波色比例</span></div>
+        <div id="ratioBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔢 1–49 出現次數表</span>
+          <span class="muted">撳波即加減心水</span>
+        </div>
+        <div class="picker-grid" id="freqGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CHECKER & SAVED ==================== -->
+    <section id="tab-check" class="tab-panel">
+      <div class="subtabs">
+        <button class="subtab-btn active" data-sub="saved" onclick="setCheckSubTab('saved')">📌 已儲存跟進</button>
+        <button class="subtab-btn" data-sub="single" onclick="setCheckSubTab('single')">🔎 自選對獎</button>
+        <button class="subtab-btn" data-sub="slip" onclick="setCheckSubTab('slip')">🧾 跟進飛對獎</button>
+      </div>
+
+      <!-- Sub-tab: Saved (Unified local + cloud) -->
+      <div id="sub-saved">
+        <div class="card">
+          <div class="card-title"><span>🔔 統一雲端同步與通知狀態</span></div>
+          <div class="small">
+            <div>通知規則：<strong>僅限中獎先通知</strong>（加入／刪除會先彈確認框，再自動同步本機及私人 Gist；已通知期號記於雲端防止重複彈窗）。</div>
+            <div style="margin-top:4px;" id="syncStatusText" class="muted">尚未設定私人 Gist（目前只喺本機開 App 時自動對獎）。</div>
+          </div>
+          <div class="row-wrap" style="margin-top:9px;">
+            <button class="btn sm soft" style="flex:1;" onclick="pushTicketsToGist()">☁️ 手動補上載</button>
+            <button class="btn sm soft" style="flex:1;" onclick="pullTicketsFromGist()">🔄 立即拉取最新</button>
+            <button class="btn sm" onclick="openSettingsModal()">⚙️ 設定</button>
+          </div>
+        </div>
+        <div id="savedTicketsList"></div>
+      </div>
+
+      <!-- Sub-tab: Single 6-49 Checker -->
+      <div id="sub-single" style="display:none; flex-direction:column; gap:10px;">
+        <div class="card">
+          <div class="card-title">
+            <span>🔎 自選號碼對獎（6–49 字）</span>
+            <span class="badge teal" id="checkSelCount">已選 0 個</span>
+          </div>
+          <div class="row-wrap" style="margin-bottom:8px;">
+            <button class="btn sm" onclick="checkSelectAll()">全選 1–49</button>
+            <button class="btn sm" onclick="checkClear()">清空</button>
+            <button class="btn sm soft" onclick="checkFillDrawRange()">填入抽籤範圍</button>
+          </div>
+          <div class="picker-grid" id="checkPickerGrid"></div>
+
+          <hr class="divider" />
+          <div class="field">
+            <div class="field-label"><span>比對期數範圍</span></div>
+            <div class="seg-grid four" style="margin-bottom:6px;">
+              <button class="seg-btn active" data-cp="0" onclick="setCheckPeriod(0)">全部</button>
+              <button class="seg-btn" data-cp="10" onclick="setCheckPeriod(10)">近 10</button>
+              <button class="seg-btn" data-cp="100" onclick="setCheckPeriod(100)">近 100</button>
+              <button class="seg-btn" data-cp="150" onclick="setCheckPeriod(150)">近 1 年</button>
+            </div>
+            <div class="row-wrap">
+              <span class="small">自訂近</span>
+              <input type="number" id="checkPeriodInput" class="num-md" min="1" placeholder="例：80" />
+              <span class="small">期（留空＝全部）</span>
+            </div>
+          </div>
+
+          <div class="seg-grid two" style="margin-bottom:8px;">
+            <button class="seg-btn active" id="checkStakeFull" onclick="setCheckStake('full')">全注 $10</button>
+            <button class="seg-btn" id="checkStakeHalf" onclick="setCheckStake('half')">半注 $5</button>
+          </div>
+          <button class="btn primary full" onclick="runSingleCheck()">🔎 立即對獎</button>
+        </div>
+        <div id="singleCheckResult"></div>
+      </div>
+
+      <!-- Sub-tab: Unified Saved Tickets Batch Historical Checker -->
+      <div id="sub-slip" style="display:none; flex-direction:column; gap:10px;">
+        <div class="card">
+          <div class="card-title"><span>🧾 跟進飛歷史對獎（統一清單）</span></div>
+          <div class="muted tiny" style="margin-bottom:6px;">直接將你「已儲存跟進」入面所有飛攞去對歷史開獎紀錄。</div>
+          <label class="small" style="display:inline-flex; align-items:center; gap:6px; margin-bottom:8px;">
+            <input type="checkbox" id="slipIncludeCompleted" /> 連已完結紀錄一齊對
+          </label>
+          <div class="seg-grid four" style="margin-bottom:6px;">
+            <button class="seg-btn active" data-sp="0" onclick="setSlipCheckPeriod(0)">全部</button>
+            <button class="seg-btn" data-sp="10" onclick="setSlipCheckPeriod(10)">近 10</button>
+            <button class="seg-btn" data-sp="100" onclick="setSlipCheckPeriod(100)">近 100</button>
+            <button class="seg-btn" data-sp="150" onclick="setSlipCheckPeriod(150)">近 1 年</button>
+          </div>
+          <div class="row-wrap" style="margin-bottom:8px;">
+            <span class="small">自訂近</span>
+            <input type="number" id="slipCheckPeriodInput" class="num-md" min="1" placeholder="例：80" />
+            <span class="small">期</span>
+          </div>
+          <button class="btn primary full" onclick="runSlipCheck()">🧾 對全部跟進飛</button>
+        </div>
+        <div id="slipCheckResult"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: HISTORY ==================== -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>📋 歷史開獎紀錄</span>
+          <span class="badge teal" id="histTotalBadge">0 期</span>
+        </div>
+        <div class="muted" id="histMetaInfo" style="margin-bottom:8px;"></div>
+        <div id="histIssueTip"></div>
+        <div class="seg-grid four" style="margin-bottom:6px;">
+          <button class="seg-btn active" data-hl="10" onclick="setHistLimit(10)">近 10</button>
+          <button class="seg-btn" data-hl="30" onclick="setHistLimit(30)">近 30</button>
+          <button class="seg-btn" data-hl="100" onclick="setHistLimit(100)">近 100</button>
+          <button class="seg-btn" data-hl="0" onclick="setHistLimit(0)">全部</button>
+        </div>
+        <div class="row-wrap" style="margin-bottom:8px;">
+          <span class="small">顯示最近</span>
+          <input type="number" id="histLimitInput" class="num-md" min="1" value="10" />
+          <span class="small">期</span>
+          <button class="btn sm soft" onclick="applyHistLimitInput()">套用</button>
+        </div>
+        <button class="btn full" onclick="toggleManualForm()">＋ 手動補一期（本機後備）</button>
+        <div id="manualAddForm" style="display:none; margin-top:10px; padding:10px; border:1px solid #d5e3ea; border-radius:10px; background:#f8fbfc;">
+          <div class="row-wrap" style="margin-bottom:6px;">
+            <label class="small">期號 <input type="text" id="mIssue" placeholder="例：27/001" style="width:100px;" /></label>
+            <label class="small">日期 <input type="date" id="mDate" /></label>
+          </div>
+          <div class="field">
+            <label class="small bold">6 個正碼（逗號或空格分隔）</label>
+            <input type="text" id="mNums" class="full" placeholder="例：2, 10, 15, 22, 35, 48" />
+          </div>
+          <div class="row-wrap">
+            <label class="small bold">特別號 <input type="number" id="mSpecial" class="num-sm" min="1" max="49" /></label>
+            <button class="btn primary sm" onclick="saveManualDraw()">儲存此期</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="historyList"></div>
+        <button class="btn soft full" id="btnLoadMoreHist" style="display:none; margin-top:8px;" onclick="loadMoreHistory()">載入更多（下 100 期）</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: STATS (統計 · 1–49 活躍熱度排行) ==================== -->
+    <section id="tab-stats" class="tab-panel stats-tab">
+      <div class="card">
+        <div class="card-title">
+          <span>📈 1–49 活躍熱度排行</span>
+          <span class="badge green" id="statsDataBadge">真實數據</span>
+        </div>
+
+        <div class="stats-ctrl-row">
+          <span class="stats-ctrl-label">統計口徑：</span>
+          <button type="button" class="stats-pill-btn active" id="statsScopeIncl" onclick="statsSetScope(true)">包特別號（7個字，同馬會）</button>
+          <button type="button" class="stats-pill-btn" id="statsScopeExcl" onclick="statsSetScope(false)">淨正碼（6個字）</button>
+        </div>
+
+        <div class="stats-ctrl-row" id="statsTopWinBar"></div>
+
+        <div class="stats-toggle-bar">
+          <label class="stats-switch-label">
+            <span class="stats-switch">
+              <input type="checkbox" id="statsGreenOnlyToggle" checked onchange="statsToggleGreenOnly(this.checked)" />
+              <span class="stats-slider"></span>
+            </span>
+            <span>只顯示綠色（活躍熱度 ≥70%）</span>
+          </label>
+          <span class="badge green" id="statsShownCount">目前顯示 0 個號碼（共 49 個）</span>
+        </div>
+
+        <div class="stats-legend">
+          🟢 ≥70% 高活躍（深綠）｜⚪ 30%–69.9% 平均（深灰）｜🔴 &lt;30% 偏冷（深紅）
+        </div>
+        <div class="stats-note">
+          註：活躍熱度 % 反映過去期數相對理論值嘅活躍程度，並非下期開出真實機率。點擊表頭可切換大至細／細至大（同分一律按號碼 01 → 49）。
+        </div>
+        <div class="stats-summary" id="statsMainSummary">正在載入真實開獎數據⋯</div>
+
+        <div class="table-wrap">
+          <table id="statsMainTable">
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th class="stats-th-sort" data-skey="num" onclick="statsSetSort('num')">號碼<span class="stats-sort-arrow">▲▼</span></th>
+                <th class="num stats-th-sort" data-skey="count" onclick="statsSetSort('count')">出現次數<span class="stats-sort-arrow">▲▼</span></th>
+                <th class="num stats-th-sort" data-skey="gap" onclick="statsSetSort('gap')">相隔期數<span class="stats-sort-arrow">▲▼</span></th>
+                <th class="num stats-th-sort sorted" data-skey="heat" onclick="statsSetSort('heat')">活躍熱度 %<span class="stats-sort-arrow">▼</span></th>
+              </tr>
+            </thead>
+            <tbody id="statsMainTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔥 動態多期出現最多號碼與交集對比</span>
+        </div>
+        <div class="tiny muted" id="statsBotScopeText" style="margin-bottom:8px;">
+          目前口徑：包特別號（7個字，同馬會）｜同分一律按號碼 01 → 49
+        </div>
+
+        <div class="stats-ctrl-row" id="statsBotWinBar"></div>
+
+        <div class="stats-highlight-box" id="statsBotHighlight"></div>
+
+        <div class="stats-sub-title" id="statsBotTableTitle">近 30 期 出現次數 Top 10</div>
+        <div class="table-wrap">
+          <table id="statsBotTable">
+            <thead id="statsBotThead"></thead>
+            <tbody id="statsBotTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="主導覽">
+    <button class="nav-btn active" data-tab="draw" onclick="switchTab('draw')">
+      <span class="ico">🎲</span><span>抽籤</span>
+    </button>
+    <button class="nav-btn" data-tab="trend" onclick="switchTab('trend')">
+      <span class="ico">📊</span><span>走勢</span>
+    </button>
+    <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+      <span class="ico">📈</span><span>統計</span>
+    </button>
+    <button class="nav-btn" data-tab="check" onclick="switchTab('check')">
+      <span class="ico">🔎</span><span>對獎</span>
+      <span class="nav-dot" id="navWinDot" style="display:none"></span>
+    </button>
+    <button class="nav-btn" data-tab="history" onclick="switchTab('history')">
+      <span class="ico">📋</span><span>紀錄</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Lucky Number Popup Picker Modal (01-49) -->
+<div class="modal-backdrop" id="luckyModal" onclick="if(event.target===this)closeLuckyModal()">
+  <div class="modal">
+    <h3>
+      <span>🎯 選擇心水號碼（01–49）</span>
+      <span class="badge blue" id="luckyModalCount">已選 0 個</span>
+    </h3>
+    <div class="row-wrap" style="margin-bottom:8px; justify-content:space-between;">
+      <span class="muted tiny">撳波即揀選／取消，再撳「確定完成」。</span>
+      <button class="btn sm" onclick="clearLuckyNums()">清空全部</button>
+    </div>
+    <div class="picker-grid" id="luckyPickerGrid"></div>
+    <div class="btn-stack" style="margin-top:12px;">
+      <button class="btn blue full" onclick="closeLuckyModal()">確定完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- Save & Confirm Tracking Modal (Anti-mis-tap + Default Notify ON) -->
+<div class="modal-backdrop" id="saveModal" onclick="if(event.target===this)closeSaveModal()">
+  <div class="modal">
+    <h3>確認加入跟進清單</h3>
+    <div class="save-preview-balls" id="saveBallsPreview"></div>
+    <div class="field">
+      <label class="small bold">跟進名稱</label>
+      <input type="text" id="saveNameInput" class="full" placeholder="例：新年金多寶心水飛" />
+    </div>
+    <div class="field">
+      <div class="field-label">
+        <span>跟進期數（1–100 期，自動帶入）</span>
+        <input type="number" id="saveDurationInput" class="num-sm" min="1" max="100" value="1" />
+      </div>
+      <div class="seg-grid three">
+        <button class="seg-btn active" data-sd="1" onclick="setSaveDuration(1)">1 期</button>
+        <button class="seg-btn" data-sd="5" onclick="setSaveDuration(5)">5 期</button>
+        <button class="seg-btn" data-sd="10" onclick="setSaveDuration(10)">10 期</button>
+        <button class="seg-btn" data-sd="20" onclick="setSaveDuration(20)">20 期</button>
+        <button class="seg-btn" data-sd="50" onclick="setSaveDuration(50)">50 期</button>
+        <button class="seg-btn" data-sd="100" onclick="setSaveDuration(100)">100 期</button>
+      </div>
+    </div>
+    <label class="notify-toggle">
+      <input type="checkbox" id="saveNotifyCheckbox" checked />
+      <span class="small">
+        <strong>🔔 同時開啟中獎通知（ntfy）</strong><br/>
+        <span class="tiny muted">預設開啟；每晚開完獎有中先會彈通知到你手機（唔中保持安靜）。</span>
+      </span>
+    </label>
+    <div class="notice-box blue" id="saveSchedulePreview"></div>
+    <div class="small muted" id="saveEntriesSummary" style="margin-top:6px;"></div>
+    <div class="btn-stack" style="margin-top:12px;">
+      <button class="btn blue full" onclick="confirmSaveTicket()">確認加入跟進並同步</button>
+      <button class="btn full" onclick="closeSaveModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this)closeSettingsModal()">
+  <div class="modal">
+    <h3>⚙️ 雲端同步與通知設定</h3>
+    <div class="small muted" style="margin-bottom:8px;">
+      呢度填入嘅 <strong>Gist ID</strong> 同 <strong>GitHub Token</strong> 只會儲喺你部機嘅瀏覽器（localStorage），唔會公開。
+    </div>
+    <div class="field">
+      <label class="small bold">私人 Gist ID</label>
+      <input type="text" id="cfgGistId" class="full" placeholder="貼上 Gist 網址最尾嗰段英數字" />
+    </div>
+    <div class="field">
+      <label class="small bold">GitHub Token（只需勾選 gist 權限）</label>
+      <input type="password" id="cfgGistToken" class="full" placeholder="ghp_..." />
+      <label class="small" style="display:inline-flex; align-items:center; gap:5px; margin-top:4px;">
+        <input type="checkbox" onchange="toggleTokenVis(this.checked)" /> 顯示 Token
+      </label>
+    </div>
+    <div class="btn-stack" style="margin-top:8px;">
+      <button class="btn primary full" onclick="saveGistSettings()">儲存設定並測試連線</button>
+      <button class="btn danger full" onclick="confirmResetLocal()">重設本機快取（唔影響雲端 Gist）</button>
+      <button class="btn full" onclick="closeSettingsModal()">關閉</button>
+    </div>
+    <hr class="divider" />
+    <div class="tiny muted">
+      📱 <strong>ntfy 手機通知小貼士：</strong>喺手機裝免費 <code>ntfy</code> App，訂閱你填入 GitHub Secrets <code>NTFY_TOPIC</code> 嘅頻道名即可；Android 手機建議將 ntfy 電池設為「不受限制／容許背景活動」。
+    </div>
+  </div>
+</div>
+
+<!-- Custom Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this)closeConfirmModal()">
+  <div class="modal">
+    <h3 id="confirmTitle">確認操作</h3>
+    <div class="small" id="confirmMsg" style="margin-bottom:12px;"></div>
+    <div class="btn-stack">
+      <button class="btn danger full" id="confirmOkBtn">確認</button>
+      <button class="btn full" onclick="closeConfirmModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== Constants ====================
+  const RED_BALLS = new Set([1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46]);
+  const BLUE_BALLS = new Set([3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48]);
+  const GREEN_BALLS = new Set([5,6,11,16,17,21,22,27,28,32,33,38,39,43,44,49]);
+  const FIXED_PRIZES = { '4': 9600, '5': 640, '6': 320, '7': 40 };
+  const PRIZE_LABELS = { '1': '頭獎', '2': '二獎', '3': '三獎', '4': '四獎', '5': '五獎', '6': '六獎', '7': '七獎' };
+  const PRIZE_ORDER = ['1','2','3','4','5','6','7'];
+  const TOTAL_COMBOS = 13983816; // C(49, 6)
+  const LS_KEY = 'lucky_mark6_v1'; // 保留同一個 key，升級唔使重新貼 GIST_ID / TOKEN
+
+  // 馬會歲末取消攪珠日（迎接 2027/01/02 新年金多寶第 27/001 期）
+  const SKIP_DRAW_DATES = new Set(['2026/12/29', '2026/12/31']);
+
+  // Precompute combinations C(n, r) for n <= 49
+  const COMB_CACHE = Array.from({ length: 50 }, () => Array(50).fill(0));
+  for (let n = 0; n <= 49; n++) {
+    COMB_CACHE[n][0] = 1;
+    COMB_CACHE[n][n] = 1;
+    for (let k = 1; k < n; k++) {
+      COMB_CACHE[n][k] = COMB_CACHE[n - 1][k - 1] + COMB_CACHE[n - 1][k];
+    }
+  }
+  function nCr(n, r) {
+    if (r < 0 || r > n || n < 0) return 0;
+    return COMB_CACHE[n][r];
+  }
+
+  const EV_FIXED_PER_BET = (
+    (nCr(6,4)*nCr(1,1)*nCr(42,1) / TOTAL_COMBOS) * 9600 +
+    (nCr(6,4)*nCr(1,0)*nCr(42,2) / TOTAL_COMBOS) * 640 +
+    (nCr(6,3)*nCr(1,1)*nCr(42,2) / TOTAL_COMBOS) * 320 +
+    (nCr(6,3)*nCr(1,0)*nCr(42,3) / TOTAL_COMBOS) * 40
+  );
+  const EV_NORMAL_TOTAL_PER_BET = 5.40;
+  const EV_NORMAL_23_APPROX = 3.3256 * 0.55;
+
+  // ==================== State ====================
+  let allDraws = [];
+  let manualDraws = [];
+  let historyMeta = { updated_at: '', source: '' };
+  let drawMode = 'hot';
+  let luckyMode = 'A';
+  let stakeType = 'full';
+  let luckySelected = new Set(); // 心水號碼集合
+  let customRangePool = null;    // 多組模式時為已排序數字陣列；null 代表連續 rangeMin..rangeMax
+  let customRangeLabels = [];    // 例：['1–7', '15–21', '36–42']
+  let lastResults = [];
+  let lastSingleWinProb = 0;
+  let lastMcUsed = false;
+  let lastResultsMeta = null;
+  let legacySlip = [];           // 兼容舊版投注清單（如用戶升級前仲有舊草稿）
+  let savedTickets = [];
+  let deletedIds = [];
+  let pendingSync = false;
+  let notifiedKeys = [];
+  let groupCount = 4;
+  let groupInclSpecial = true;
+  let selectedGroupIndices = new Set();
+  let lastGroups = [];
+  let checkSelected = new Set();
+  let checkPeriodLimit = 0;
+  let checkStakeType = 'full';
+  let slipCheckPeriodLimit = 0;
+  let histLimit = 10;
+  let histRendered = 100;
+  let saveModalEntries = [];
+  let pendingConfirmCb = null;
+  let gistConfig = { id: '', token: '' };
+  let fontSize = 16;
+
+  // ==================== Utilities ====================
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function fmtNum(n) { return Number(n || 0).toLocaleString('en-HK'); }
+  function ballColor(n) {
+    if (RED_BALLS.has(n)) return 'red';
+    if (BLUE_BALLS.has(n)) return 'blue';
+    return 'green';
+  }
+  function renderBalls(nums, special = null, hitSet = null, sm = false) {
+    const cls = sm ? 'ball sm' : 'ball';
+    const regHtml = nums.map(n => {
+      const hit = hitSet && hitSet.has(n) ? ' hit' : '';
+      return `<span class="${cls} ${ballColor(n)}${hit}">${pad2(n)}</span>`;
+    }).join('');
+    if (special === null || special === undefined) return `<div class="balls">${regHtml}</div>`;
+    const spHit = hitSet && hitSet.has(special) ? ' hit' : '';
+    return `<div class="balls">${regHtml}<span class="plus-sign">+</span><span class="${cls} ${ballColor(special)} special${spHit}">${pad2(special)}</span></div>`;
+  }
+  function showToast(msg, isWin = false, ms = 2800) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (isWin ? ' win' : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.className = 'toast'; }, ms);
+  }
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function parseNumsText(str) {
+    const parts = String(str || '').split(/[\s,，、;；]+/).filter(Boolean);
+    const out = [];
+    const seen = new Set();
+    for (const p of parts) {
+      const v = parseInt(p, 10);
+      if (Number.isInteger(v) && v >= 1 && v <= 49 && !seen.has(v)) {
+        seen.add(v);
+        out.push(v);
+      }
+    }
+    return out.sort((a, b) => a - b);
+  }
+  function drawKey(d) { return `${d.date}|${d.issue || ''}`; }
+
+  function normalizeBaseIssue(dateStr, issueStr) {
+    if (dateStr === '2026/12/27' && (!issueStr || issueStr === '26/135')) return '26/137';
+    if (dateStr === '2026/12/24' && issueStr === '26/134') return '26/136';
+    return issueStr || '';
+  }
+
+  function parseDateYMD(str) {
+    const m = String(str || '').match(/^(\d{4})[/\-](\d{1,2})[/\-](\d{1,2})$/);
+    if (!m) return new Date();
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+  function fmtDateYMD(dt) {
+    return `${dt.getFullYear()}/${pad2(dt.getMonth() + 1)}/${pad2(dt.getDate())}`;
+  }
+  function weekdayZH(dt) {
+    return ['日','一','二','三','四','五','六'][dt.getDay()];
+  }
+  function estimateFutureDraws(baseDraw, count) {
+    const out = [];
+    let cur = baseDraw ? parseDateYMD(baseDraw.date) : new Date();
+    const fixedIss = baseDraw ? normalizeBaseIssue(baseDraw.date, baseDraw.issue) : '';
+    let issYear = cur.getFullYear();
+    let issNo = 0;
+    if (fixedIss) {
+      const m = fixedIss.match(/^(\d{2})\/(\d{3})$/);
+      if (m) {
+        issYear = 2000 + Number(m[1]);
+        issNo = Number(m[2]);
+      }
+    }
+    for (let i = 0; i < count; i++) {
+      let ymd = '';
+      do {
+        cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1);
+        ymd = fmtDateYMD(cur);
+      } while (![2, 4, 6].includes(cur.getDay()) || SKIP_DRAW_DATES.has(ymd));
+      if (cur.getFullYear() !== issYear) {
+        issYear = cur.getFullYear();
+        issNo = 1;
+      } else {
+        issNo += 1;
+      }
+      out.push({
+        issue: `${String(issYear).slice(-2)}/${String(issNo).padStart(3, '0')}`,
+        date: ymd,
+        wd: weekdayZH(cur)
+      });
+    }
+    return out;
+  }
+
+  function clampBuyDraws(val) {
+    const n = parseInt(val, 10);
+    if (!Number.isFinite(n)) return 1;
+    return Math.max(1, Math.min(100, n));
+  }
+
+  // ==================== Persistence ====================
+  function loadLocalState() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      const st = JSON.parse(raw);
+      if (Array.isArray(st.manualDraws)) manualDraws = st.manualDraws;
+      if (Array.isArray(st.bettingSlip) && st.bettingSlip.length > 0) legacySlip = st.bettingSlip;
+      if (Array.isArray(st.savedTickets)) savedTickets = st.savedTickets;
+      if (Array.isArray(st.deletedIds)) deletedIds = st.deletedIds;
+      if (typeof st.pendingSync === 'boolean') pendingSync = st.pendingSync;
+      if (Array.isArray(st.notifiedKeys)) notifiedKeys = st.notifiedKeys;
+      if (st.gistConfig) gistConfig = st.gistConfig;
+      if (st.fontSize) fontSize = Number(st.fontSize) || 16;
+    } catch (e) {}
+  }
+  function saveLocalState() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        manualDraws,
+        bettingSlip: legacySlip,
+        savedTickets,
+        deletedIds: deletedIds.slice(-200),
+        pendingSync,
+        notifiedKeys,
+        gistConfig,
+        fontSize
+      }));
+    } catch (e) {}
+  }
+
+  // ==================== Load Real history.json ====================
+  async function loadHistoryJson() {
+    const strip = document.getElementById('dataStatusStrip');
+    const warn = document.getElementById('seedWarnBox');
+    let fileDraws = [];
+    try {
+      const res = await fetch(`./history.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        fileDraws = data;
+      } else {
+        fileDraws = Array.isArray(data.draws) ? data.draws : [];
+        historyMeta.updated_at = data.updated_at || '';
+        historyMeta.source = data.source || '';
+      }
+    } catch (e) {
+      strip.innerHTML = `<span style="color:#b91c1c">⚠️ 未讀到 history.json（如用本機檔案直接雙擊打開，請部署到 GitHub Pages 後使用）。</span>`;
+    }
+
+    const map = new Map();
+    for (const d of [...fileDraws, ...manualDraws]) {
+      if (!d || !Array.isArray(d.nums) || d.nums.length !== 6) continue;
+      const nums = d.nums.map(Number).sort((a, b) => a - b);
+      const sp = Number(d.special);
+      const k = `${d.date}|${nums.join(',')}|${sp}`;
+      if (!map.has(k)) {
+        map.set(k, { issue: d.issue || '', date: d.date, nums, special: sp });
+      }
+    }
+    allDraws = Array.from(map.values()).sort((a, b) => {
+      if (a.date !== b.date) return b.date.localeCompare(a.date);
+      return (b.issue || '').localeCompare(a.issue || '');
+    });
+
+    if (allDraws.length > 0) {
+      const latest = allDraws[0];
+      const srcLabel = historyMeta.source === 'seed' ? '初始樣本' : (historyMeta.source || '真實紀錄');
+      strip.innerHTML = `<span>📦 已載入 <strong>${fmtNum(allDraws.length)}</strong> 期（${escapeHtml(srcLabel)}）</span><span>最新：<strong>${escapeHtml(latest.issue || latest.date)}</strong> (${latest.date})</span>`;
+      if (allDraws.length < 5) {
+        warn.innerHTML = `<div class="notice-box amber">💡 目前 <code>history.json</code> 只有 ${allDraws.length} 期初始資料。喺 GitHub Repo 嘅 <strong>Actions → Seed Mark Six History → Run workflow</strong> 執行一次，就會自動抓齊歷史開獎紀錄！</div>`;
+      } else if (latest.date === '2026/12/27' && latest.issue === '26/135') {
+        warn.innerHTML = `<div class="notice-box amber">ℹ️ 偵測到雲端 <code>history.json</code> 仍顯示舊推算期號 <code>26/135</code>。上載新版 <code>update.py</code> 並喺 GitHub Actions 跑一次 <strong>Update Mark Six</strong>，就會自動校準為 <strong>26/137</strong>（跨年自動轉 <strong>27/001</strong>）。</div>`;
+      } else {
+        warn.innerHTML = '';
+      }
+    }
+
+    recheckAllSavedTicketsLocally();
+    refreshAllViews();
+  }
+
+  // ==================== Font Size & Navigation ====================
+  window.setFontSize = function(px) {
+    fontSize = px;
+    document.documentElement.style.setProperty('--fs', px + 'px');
+    document.querySelectorAll('.font-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.fs) === px));
+    saveLocalState();
+  };
+
+  window.switchTab = function(tab) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'trend') renderTrend();
+    if (tab === 'check') renderCheckerTab();
+    if (tab === 'stats') renderStats();
+    if (tab === 'history') renderHistory();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.goSavedTab = function() {
+    switchTab('check');
+    setCheckSubTab('saved');
+  };
+
+  window.goSlipChecker = function() {
+    switchTab('check');
+    setCheckSubTab('slip');
+    runSlipCheck();
+  };
+
+  window.setCheckSubTab = function(sub) {
+    document.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    document.getElementById('sub-saved').style.display = sub === 'saved' ? 'block' : 'none';
+    document.getElementById('sub-single').style.display = sub === 'single' ? 'flex' : 'none';
+    document.getElementById('sub-slip').style.display = sub === 'slip' ? 'flex' : 'none';
+    if (sub === 'saved') renderSavedTickets();
+    if (sub === 'single') renderCheckPicker();
+  };
+
+  // ==================== HKJC Prize Engine ====================
+  function checkEntryAgainstDraw(nums, stake, draw) {
+    const pick = new Set(nums);
+    const n = pick.size;
+    const reg = new Set(draw.nums);
+    let h = 0;
+    for (const x of pick) if (reg.has(x)) h++;
+    const hasSp = pick.has(draw.special) ? 1 : 0;
+    const rest = n - h - hasSp;
+    const scale = stake === 'half' ? 0.5 : 1;
+
+    const counts = {};
+    let fixedPayout = 0;
+    let totalWinningBets = 0;
+
+    for (let k = 3; k <= Math.min(6, h); k++) {
+      for (let b = 0; b <= hasSp; b++) {
+        const rem = 6 - k - b;
+        if (rem < 0 || rem > rest) continue;
+        const c = nCr(h, k) * nCr(hasSp, b) * nCr(rest, rem);
+        if (c <= 0) continue;
+        let tier = '';
+        if (k === 6 && b === 0) tier = '1';
+        else if (k === 5 && b === 1) tier = '2';
+        else if (k === 5 && b === 0) tier = '3';
+        else if (k === 4 && b === 1) tier = '4';
+        else if (k === 4 && b === 0) tier = '5';
+        else if (k === 3 && b === 1) tier = '6';
+        else if (k === 3 && b === 0) tier = '7';
+        else continue;
+        counts[tier] = (counts[tier] || 0) + c;
+        totalWinningBets += c;
+        if (FIXED_PRIZES[tier]) fixedPayout += c * FIXED_PRIZES[tier] * scale;
+      }
+    }
+    return { counts, fixedPayout, won: totalWinningBets > 0, totalWinningBets };
+  }
+
+  function exactWinProbForSize(n) {
+    let p = 0;
+    for (let h = 3; h <= Math.min(6, n); h++) {
+      p += nCr(n, h) * nCr(49 - n, 6 - h) / TOTAL_COMBOS;
+    }
+    return p;
+  }
+
+  function monteCarloBatchWinProb(entries, trials = 20000) {
+    const masks = entries.map(e => {
+      let lo = 0, hi = 0;
+      for (const x of e.nums) {
+        if (x <= 30) lo |= (1 << (x - 1));
+        else hi |= (1 << (x - 31));
+      }
+      return { lo, hi };
+    });
+    const pool = Array.from({ length: 49 }, (_, i) => i + 1);
+    let hits = 0;
+    const popcount = v => {
+      v = v - ((v >>> 1) & 0x55555555);
+      v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
+      return (((v + (v >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
+    };
+    for (let t = 0; t < trials; t++) {
+      let dlo = 0, dhi = 0;
+      for (let i = 0; i < 6; i++) {
+        const j = i + Math.floor(Math.random() * (49 - i));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        const x = pool[i];
+        if (x <= 30) dlo |= (1 << (x - 1));
+        else dhi |= (1 << (x - 31));
+      }
+      for (let m = 0; m < masks.length; m++) {
+        const c = popcount(masks[m].lo & dlo) + popcount(masks[m].hi & dhi);
+        if (c >= 3) { hits++; break; }
+      }
+    }
+    return hits / trials;
+  }
+
+  // ==================== Tab 1: Draw & Range Pool ====================
+  function getAnalysisDraws() {
+    const p = Math.max(1, Math.min(100, parseInt(document.getElementById('periodInput').value, 10) || 20));
+    return allDraws.slice(0, Math.min(p, allDraws.length));
+  }
+  function getFrequencies(draws, inclSpecial = true) {
+    const freq = Array(50).fill(0);
+    for (const d of draws) {
+      for (const n of d.nums) freq[n]++;
+      if (inclSpecial) freq[d.special]++;
+    }
+    return freq;
+  }
+  function getRangeBounds() {
+    let mn = parseInt(document.getElementById('rangeMin').value, 10) || 1;
+    let mx = parseInt(document.getElementById('rangeMax').value, 10) || 49;
+    mn = Math.max(1, Math.min(49, mn));
+    mx = Math.max(1, Math.min(49, mx));
+    if (mn > mx) [mn, mx] = [mx, mn];
+    return { mn, mx };
+  }
+  function getActivePool() {
+    if (Array.isArray(customRangePool) && customRangePool.length > 0) {
+      return customRangePool.slice();
+    }
+    const { mn, mx } = getRangeBounds();
+    const out = [];
+    for (let n = mn; n <= mx; n++) out.push(n);
+    return out;
+  }
+  function getRangeDisplayLabel() {
+    if (Array.isArray(customRangePool) && customRangePool.length > 0) {
+      if (customRangeLabels.length <= 3) return customRangeLabels.join('、');
+      return `${customRangeLabels.length} 組區間（${customRangePool.length} 號）`;
+    }
+    const { mn, mx } = getRangeBounds();
+    return `${mn}–${mx}`;
+  }
+  function getLuckyArr() {
+    return Array.from(luckySelected).sort((a, b) => a - b);
+  }
+  function updateRangeUI() {
+    const banner = document.getElementById('multiPoolBanner');
+    const row = document.getElementById('continuousRangeRow');
+    if (Array.isArray(customRangePool) && customRangePool.length > 0) {
+      banner.style.display = 'flex';
+      banner.innerHTML = `<span>已套用 <strong>${customRangeLabels.length} 組</strong>：${escapeHtml(customRangeLabels.join('、'))}（共 <strong>${customRangePool.length} 號</strong>）</span><button class="btn sm" onclick="clearCustomPoolToContinuous()">改回連續範圍</button>`;
+      row.style.opacity = '0.5';
+    } else {
+      banner.style.display = 'none';
+      row.style.opacity = '1';
+      const { mn, mx } = getRangeBounds();
+      document.getElementById('rangeCountLabel').textContent = `（共 ${mx - mn + 1} 號）`;
+    }
+    updateMixPreview();
+    renderLuckyChips();
+  }
+  window.clearCustomPoolToContinuous = function() {
+    customRangePool = null;
+    customRangeLabels = [];
+    updateRangeUI();
+  };
+  function updateMixPreview() {
+    const hotPct = Math.max(0, Math.min(100, parseInt(document.getElementById('hotRatioInput').value, 10) || 0));
+    const coldPct = 100 - hotPct;
+    const size = parseInt(document.getElementById('pickSize').value, 10) || 6;
+    const lucky = getLuckyArr();
+    const slots = luckyMode === 'A' ? Math.max(0, size - lucky.length) : size;
+    const hotCount = Math.round(slots * hotPct / 100);
+    const coldCount = slots - hotCount;
+    document.getElementById('mixSplitPreview').textContent =
+      `熱門 ${hotPct}% / 冷門 ${coldPct}% → 空位 ${slots} 個中，約抽 ${hotCount} 熱 ＋ ${coldCount} 冷`;
+  }
+
+  // Live pre-draw multi-draw budget & cumulative probability preview
+  function updateDrawBudgetPreview() {
+    const size = parseInt(document.getElementById('pickSize').value, 10) || 6;
+    const count = Math.max(1, Math.min(10, parseInt(document.getElementById('ticketCount').value, 10) || 1));
+    const K = clampBuyDraws(document.getElementById('buyDrawsInput').value);
+    const betsPerTicket = nCr(size, 6);
+    const totalBetsPerDraw = betsPerTicket * count;
+    const unit = stakeType === 'half' ? 5 : 10;
+    const costPerDraw = totalBetsPerDraw * unit;
+    const totalCostK = costPerDraw * K;
+
+    const pTicket = exactWinProbForSize(size);
+    const pDrawApprox = count === 1 ? pTicket : Math.min(1, 1 - Math.pow(1 - pTicket, count));
+    const pCumAny = 1 - Math.pow(1 - pDrawApprox, K);
+    const p1stPerDraw = Math.min(1, totalBetsPerDraw / TOTAL_COMBOS);
+    const pCum1st = 1 - Math.pow(1 - p1stPerDraw, K);
+    const oneIn1st = pCum1st > 0 ? Math.round(1 / pCum1st) : 0;
+
+    document.getElementById('drawBudgetPreview').innerHTML =
+      `<strong>${K} 期預算與累積機率參考：</strong>` +
+      `每期 ${fmtNum(totalBetsPerDraw)} 注（$${fmtNum(costPerDraw)}）× ${K} 期 ＝ <strong>$${fmtNum(totalCostK)}</strong>` +
+      `<br/>• ${K} 期至少中 1 次任何獎：<strong>${(pCumAny * 100).toFixed(2)}%</strong>（${count > 1 ? '按獨立條數近似；抽籤後改用蒙地卡羅' : `公式 1−(1−p)^${K}`}）` +
+      `<br/>• ${K} 期至少中 1 次頭獎：約 <strong>1 / ${fmtNum(oneIn1st)}</strong>` +
+      `<br/><span class="tiny">每期攪珠獨立隨機，買多期會提高「${K} 期內累計至少中一次」嘅機會，但唔會改變單期開出號碼。</span>`;
+  }
+
+  // ==================== Lucky Number Popup Picker ====================
+  function renderLuckyPickerGrid() {
+    document.getElementById('luckyModalCount').textContent = `已選 ${luckySelected.size} 個`;
+    let html = '';
+    for (let n = 1; n <= 49; n++) {
+      html += `<button type="button" class="pick-cell c-${ballColor(n)}${luckySelected.has(n) ? ' selected' : ''}" onclick="toggleLuckyBall(${n})">${pad2(n)}</button>`;
+    }
+    document.getElementById('luckyPickerGrid').innerHTML = html;
+  }
+  window.openLuckyModal = function() {
+    renderLuckyPickerGrid();
+    document.getElementById('luckyModal').classList.add('open');
+  };
+  window.closeLuckyModal = function() {
+    document.getElementById('luckyModal').classList.remove('open');
+  };
+  window.toggleLuckyBall = function(n) {
+    if (luckySelected.has(n)) luckySelected.delete(n);
+    else luckySelected.add(n);
+    renderLuckyPickerGrid();
+    renderLuckyChips();
+    updateMixPreview();
+  };
+  function renderLuckyChips() {
+    const lucky = getLuckyArr();
+    const poolSet = new Set(getActivePool());
+    document.getElementById('luckyBtnBadge').textContent = `已選 ${lucky.length} 個`;
+    document.getElementById('luckyChips').innerHTML = lucky.map(n =>
+      `<span class="chip" onclick="removeLuckyNum(${n})">${pad2(n)} ×</span>`
+    ).join('');
+    const out = lucky.filter(n => !poolSet.has(n));
+    const box = document.getElementById('outOfRangeNotice');
+    if (out.length > 0) {
+      box.innerHTML = `<div class="notice-box amber">提醒：心水字 <strong>${out.map(pad2).join(', ')}</strong> 超出目前抽籤範圍（${escapeHtml(getRangeDisplayLabel())}），按「做法一」仍會${luckyMode === 'A' ? '照樣鎖膽放入' : '保留一齊加權抽'}。</div>`;
+    } else {
+      box.innerHTML = '';
+    }
+  }
+  window.removeLuckyNum = function(n) {
+    luckySelected.delete(n);
+    renderLuckyChips();
+    updateMixPreview();
+  };
+  window.clearLuckyNums = function() {
+    luckySelected.clear();
+    renderLuckyPickerGrid();
+    renderLuckyChips();
+    updateMixPreview();
+  };
+  window.setDrawMode = function(m) {
+    drawMode = m;
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    document.getElementById('mixRatioPanel').style.display = m === 'mix' ? 'block' : 'none';
+    updateMixPreview();
+  };
+  window.setHotRatio = function(v) {
+    document.getElementById('hotRatioInput').value = v;
+    document.getElementById('hotRatioRange').value = v;
+    updateMixPreview();
+  };
+  window.setLuckyMode = function(m) {
+    luckyMode = m;
+    document.querySelectorAll('[data-lmode]').forEach(b => b.classList.toggle('active', b.dataset.lmode === m));
+    renderLuckyChips();
+    updateMixPreview();
+  };
+  window.setStakeType = function(s) {
+    stakeType = s;
+    document.querySelectorAll('[data-stake]').forEach(b => b.classList.toggle('active', b.dataset.stake === s));
+    updateDrawBudgetPreview();
+  };
+  window.resetDrawRange = function() {
+    customRangePool = null;
+    customRangeLabels = [];
+    document.getElementById('rangeMin').value = 1;
+    document.getElementById('rangeMax').value = 49;
+    updateRangeUI();
+  };
+
+  function weightedPickOne(candidates, weights) {
+    let total = 0;
+    for (const w of weights) total += w;
+    let r = Math.random() * total;
+    for (let i = 0; i < candidates.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return i;
+    }
+    return candidates.length - 1;
+  }
+
+  function pickFromPool(pool, count, freq, bias) {
+    const cands = pool.slice();
+    const out = [];
+    const maxF = Math.max(1, ...cands.map(n => freq[n]));
+    for (let s = 0; s < count && cands.length > 0; s++) {
+      const weights = cands.map(n => {
+        if (bias === 'hot') return freq[n] + 1;
+        if (bias === 'cold') return (maxF - freq[n]) + 1;
+        return 1;
+      });
+      const idx = weightedPickOne(cands, weights);
+      out.push(cands[idx]);
+      cands.splice(idx, 1);
+    }
+    return out;
+  }
+
+  function evaluateSumAndCollision(nums) {
+    const sorted = nums.slice().sort((a, b) => a - b);
+    const sum = sorted.reduce((a, b) => a + b, 0);
+    const avgTarget = 25 * sorted.length;
+    const std = Math.sqrt(sorted.length * (49 - sorted.length) * 50 / 12);
+    let sumTag = '常態';
+    if (sum < avgTarget - std) sumTag = '偏細';
+    else if (sum > avgTarget + std) sumTag = '偏大';
+
+    const birthdayCount = sorted.filter(n => n <= 31).length;
+    const isArith = sorted.length >= 4 && sorted.slice(2).every((v, i) => v - sorted[i + 1] === sorted[1] - sorted[0]);
+    const notes = [];
+    if (isArith) notes.push('等差數列易撞飛');
+    else if (birthdayCount / sorted.length >= 0.85) notes.push('多 1–31 號，較易撞生日數');
+    else notes.push('防撞號尚佳');
+    return `和值 ${sum}（${sumTag}）· ${notes.join(' · ')}`;
+  }
+
+  window.runDraw = function() {
+    if (allDraws.length === 0) {
+      showToast('尚未載入歷史開獎資料');
+      return;
+    }
+    const rangePool = getActivePool();
+    const rangeLabel = getRangeDisplayLabel();
+    const size = parseInt(document.getElementById('pickSize').value, 10) || 6;
+    const count = Math.max(1, Math.min(10, parseInt(document.getElementById('ticketCount').value, 10) || 1));
+    const lucky = getLuckyArr();
+    const analysisDraws = getAnalysisDraws();
+    const freq = getFrequencies(analysisDraws, true);
+
+    if (luckyMode === 'A') {
+      if (lucky.length > size) {
+        showToast(`鎖膽號碼（${lucky.length}個）多過每條字數（${size}個）`);
+        return;
+      }
+      const avail = rangePool.filter(n => !lucky.includes(n));
+      if (avail.length < size - lucky.length) {
+        showToast(`範圍 ${rangeLabel} 可抽號碼不足，請揀多幾組或擴闊範圍`);
+        return;
+      }
+    } else {
+      const union = new Set([...rangePool, ...lucky]);
+      if (union.size < size) {
+        showToast(`可抽池只有 ${union.size} 個字，唔夠抽 ${size} 個字`);
+        return;
+      }
+    }
+
+    const hotPct = Math.max(0, Math.min(100, parseInt(document.getElementById('hotRatioInput').value, 10) || 70));
+    const results = [];
+    const seenSig = new Set();
+    let tries = 0;
+
+    while (results.length < count && tries < 250) {
+      tries++;
+      let chosen = [];
+      let pool = [];
+      if (luckyMode === 'A') {
+        chosen = lucky.slice();
+        pool = rangePool.filter(n => !chosen.includes(n));
+      } else {
+        pool = Array.from(new Set([...rangePool, ...lucky]));
+      }
+      const need = size - chosen.length;
+      if (need > 0) {
+        if (drawMode === 'hot' || drawMode === 'cold') {
+          chosen.push(...pickFromPool(pool, need, freq, drawMode));
+        } else {
+          const nHot = Math.round(need * hotPct / 100);
+          const nCold = need - nHot;
+          const pickedHot = pickFromPool(pool, nHot, freq, 'hot');
+          const remPool = pool.filter(n => !pickedHot.includes(n));
+          const pickedCold = pickFromPool(remPool, nCold, freq, 'cold');
+          chosen.push(...pickedHot, ...pickedCold);
+        }
+      }
+      chosen.sort((a, b) => a - b);
+      const sig = chosen.join(',');
+      if (!seenSig.has(sig)) {
+        seenSig.add(sig);
+        results.push({ nums: chosen, stake: stakeType });
+      }
+    }
+
+    lastResults = results;
+    lastResultsMeta = {
+      period: analysisDraws.length,
+      mode: drawMode,
+      hotPct,
+      rangeLabel,
+      stakeType
+    };
+
+    if (results.length === 1) {
+      lastSingleWinProb = exactWinProbForSize(results[0].nums.length);
+      lastMcUsed = false;
+    } else {
+      lastSingleWinProb = monteCarloBatchWinProb(results, 20000);
+      lastMcUsed = true;
+    }
+
+    renderDrawResults();
+    renderEvCard();
+    showToast(`已抽出 ${results.length} 條號碼`);
+  };
+
+  function renderDrawResults() {
+    const card = document.getElementById('drawResultCard');
+    if (lastResults.length === 0) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    const modeName = lastResultsMeta.mode === 'hot' ? '淨熱門' : lastResultsMeta.mode === 'cold' ? '淨冷門' : `混合 ${lastResultsMeta.hotPct}/${100 - lastResultsMeta.hotPct}`;
+    document.getElementById('drawMetaBadge').textContent = `${modeName} · 範圍 ${lastResultsMeta.rangeLabel}`;
+
+    document.getElementById('drawResultsList').innerHTML = lastResults.map((r, idx) => {
+      const bets = nCr(r.nums.length, 6);
+      const unit = r.stake === 'half' ? 5 : 10;
+      const cost = bets * unit;
+      return `
+        <div class="ticket-box">
+          <div class="row-wrap" style="justify-content:space-between; margin-bottom:6px;">
+            <span class="bold small">第 ${idx + 1} 條 · ${r.nums.length} 字（${fmtNum(bets)} 注 · $${fmtNum(cost)}）</span>
+            <span class="badge gray">${r.stake === 'half' ? '半注' : '全注'}</span>
+          </div>
+          ${renderBalls(r.nums)}
+          <div class="tiny muted" style="margin-top:6px;">${evaluateSumAndCollision(r.nums)}</div>
+          <div class="row-wrap" style="margin-top:7px;">
+            <button class="btn sm blue" onclick="openSaveModal('single', ${idx})">➕ 加入跟進</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function syncMultiKInputs(k) {
+    const clamped = clampBuyDraws(k);
+    document.getElementById('buyDrawsInput').value = clamped;
+    document.getElementById('multiDrawInput').value = clamped;
+    document.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('active', Number(b.dataset.k) === clamped));
+    updateDrawBudgetPreview();
+    if (lastResults.length > 0) renderEvCard();
+  }
+  window.setMultiK = function(k) {
+    syncMultiKInputs(k);
+  };
+  window.setJackpotPreset = function(val) {
+    document.getElementById('jackpotInput').value = val > 0 ? val : '';
+    document.getElementById('jpNormal').classList.toggle('active', val === 0);
+    document.getElementById('jp50m').classList.toggle('active', val === 50000000);
+    document.getElementById('jp100m').classList.toggle('active', val === 100000000);
+    renderEvCard();
+  };
+
+  function renderEvCard() {
+    const card = document.getElementById('evCard');
+    if (lastResults.length === 0) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+
+    const K = clampBuyDraws(document.getElementById('multiDrawInput').value);
+    const jackpot = Math.max(0, parseFloat(document.getElementById('jackpotInput').value) || 0);
+    const totalBetsPerDraw = lastResults.reduce((s, r) => s + nCr(r.nums.length, 6), 0);
+    const costPerDraw = lastResults.reduce((s, r) => s + nCr(r.nums.length, 6) * (r.stake === 'half' ? 5 : 10), 0);
+    const equivFullBets = costPerDraw / 10;
+    const totalCostK = costPerDraw * K;
+
+    const p1 = Math.max(0, Math.min(1, lastSingleWinProb));
+    const pCum = 1 - Math.pow(1 - p1, K);
+    const expWinDraws = K * p1;
+    const p1stDraw = Math.min(1, totalBetsPerDraw / TOTAL_COMBOS);
+    const p1stCum = 1 - Math.pow(1 - p1stDraw, K);
+    const oneIn1st = p1stCum > 0 ? Math.round(1 / p1stCum) : 0;
+
+    document.getElementById('evMethodBadge').textContent = lastMcUsed ? '20,000次蒙地卡羅' : '超幾何精確公式';
+
+    document.getElementById('evKpiGrid').innerHTML = `
+      <div class="kpi">
+        <div class="kpi-label">${K} 期總投注額</div>
+        <div class="kpi-val">$${fmtNum(totalCostK)}</div>
+        <div class="kpi-sub">每期 ${fmtNum(totalBetsPerDraw)} 注 ($${fmtNum(costPerDraw)})</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">單期中獎率</div>
+        <div class="kpi-val">${(p1 * 100).toFixed(2)}%</div>
+        <div class="kpi-sub">每期獨立不變</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">${K} 期累計至少中 1 次</div>
+        <div class="kpi-val">${(pCum * 100).toFixed(2)}%</div>
+        <div class="kpi-sub">1 − (1 − p)^${K}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">預期中獎期數</div>
+        <div class="kpi-val">${expWinDraws.toFixed(2)} 期</div>
+        <div class="kpi-sub">K × p</div>
+      </div>
+      <div class="kpi span-2">
+        <div class="kpi-label">${K} 期累計至少中 1 次頭獎參考</div>
+        <div class="kpi-val">約 1 / ${fmtNum(oneIn1st)}</div>
+        <div class="kpi-sub">單期頭獎約 1 / ${fmtNum(Math.round(1 / p1stDraw))}（每次攪珠獨立隨機）</div>
+      </div>`;
+
+    const analysisDraws = getAnalysisDraws();
+    let hitDraws = 0;
+    let totalFixedWin = 0;
+    for (const d of analysisDraws) {
+      let anyWin = false;
+      for (const r of lastResults) {
+        const res = checkEntryAgainstDraw(r.nums, r.stake, d);
+        if (res.won) anyWin = true;
+        totalFixedWin += res.fixedPayout;
+      }
+      if (anyWin) hitDraws++;
+    }
+    const histRate = analysisDraws.length > 0 ? (hitDraws / analysisDraws.length * 100) : 0;
+    document.getElementById('histBacktestBox').innerHTML =
+      `<strong>所選 ${analysisDraws.length} 期歷史命中率（回測）：</strong>${hitDraws} / ${analysisDraws.length} 期（<strong>${histRate.toFixed(1)}%</strong>），固定獎金累計 $${fmtNum(Math.round(totalFixedWin))}。<br/>` +
+      `<span class="tiny">注意：因為係用同一段過往期數去排冷熱，熱門飛嘅回測命中率通常會偏高，唔代表下一期實際機率。</span>`;
+
+    const fixedReturn1 = equivFullBets * EV_FIXED_PER_BET;
+    const normalEv1 = equivFullBets * EV_NORMAL_TOTAL_PER_BET;
+    let customEv1 = normalEv1;
+    let evHtml = '';
+
+    if (jackpot > 0) {
+      const ev1stPerBet = jackpot / TOTAL_COMBOS;
+      customEv1 = equivFullBets * (EV_FIXED_PER_BET + EV_NORMAL_23_APPROX + ev1stPerBet);
+      const totalEvK = customEv1 + (K - 1) * normalEv1;
+      const evRoiK = totalCostK > 0 ? (totalEvK / totalCostK * 100) : 0;
+
+      if (K > 1) {
+        evHtml += `<div class="notice-box amber">⚠️ <strong>金多寶只影響單期：</strong>你輸入咗預計頭獎彩池 $${fmtNum(jackpot)}，以下已分拆「第 1 期按輸入彩池」同「其餘 ${K - 1} 期按普通期約 54% 彩池估算」，唔會重複乘 ${K} 高估回報。</div>`;
+      }
+      evHtml += `
+        <div class="table-wrap" style="margin-top:7px;">
+          <table>
+            <thead><tr><th>項目</th><th class="num">預期回報</th><th class="num">相對本金</th></tr></thead>
+            <tbody>
+              <tr><td>第 1 期（頭獎池 $${fmtNum(jackpot)}）</td><td class="num">$${customEv1.toFixed(2)}</td><td class="num">${(customEv1/costPerDraw*100).toFixed(1)}%</td></tr>
+              ${K > 1 ? `<tr><td>其餘 ${K - 1} 期（普通期估算）</td><td class="num">$${((K - 1) * normalEv1).toFixed(2)}</td><td class="num">54.0%</td></tr>` : ''}
+              <tr><td><strong>合共 ${K} 期總預期回報</strong></td><td class="num"><strong>$${totalEvK.toFixed(2)}</strong></td><td class="num"><strong>${evRoiK.toFixed(1)}%</strong></td></tr>
+              <tr><td class="muted">其中固定獎金貢獻（四至七獎）</td><td class="num muted">$${(fixedReturn1 * K).toFixed(2)}</td><td class="num muted">20.7%</td></tr>
+            </tbody>
+          </table>
+        </div>`;
+    } else {
+      const totalEvK = normalEv1 * K;
+      evHtml = `
+        <div class="notice-box green" style="margin-top:4px;">
+          <strong>普通期 EV 參考（${K} 期）：</strong>總預期回報約 <strong>$${totalEvK.toFixed(2)}</strong>（約本金 <strong>54.0%</strong>），當中四至七獎固定獎金穩定貢獻約 <strong>$${(fixedReturn1 * K).toFixed(2)}</strong>（約 20.7%）。
+        </div>`;
+    }
+    evHtml += `<div class="tiny muted" style="margin-top:4px;">註：EV 未計頭二三獎多人攤分，純作數學期望值比較；每次攪珠均為獨立隨機事件。</div>`;
+    document.getElementById('evDetailBox').innerHTML = evHtml;
+  }
+
+  // Unified home summary (replaces old draft bettingSlip card)
+  function renderUnifiedSummary() {
+    const active = savedTickets.filter(t => t.status !== 'completed');
+    const totalEntries = active.reduce((s, t) => s + (t.entries ? t.entries.length : 0), 0);
+    document.getElementById('homeSavedBadge').textContent = `${active.length} 張（${totalEntries} 條）`;
+
+    let html = '';
+    if (legacySlip.length > 0) {
+      html += `<div class="notice-box amber" style="margin-top:0; margin-bottom:8px;">
+        偵測到舊版草稿區仲有 <strong>${legacySlip.length} 條</strong>飛未合併。
+        <div class="row-wrap" style="margin-top:6px;">
+          <button class="btn sm blue" onclick="openSaveModal('legacy')">轉入統一跟進清單</button>
+          <button class="btn sm danger" onclick="discardLegacySlip()">捨棄舊草稿</button>
+        </div>
+      </div>`;
+    }
+
+    if (active.length === 0) {
+      html += `<div class="muted">而家未有跟進中嘅飛。抽籤後撳中度藍色 <strong>「➕ 全部加入跟進（有中先通知）」</strong>，確認後就會自動同時儲存去本機同雲端！</div>`;
+    } else {
+      const latest = active[0];
+      html += `<div class="small">最新跟進：<strong>${escapeHtml(latest.name)}</strong>（已對 ${latest.checkedCount || 0}/${latest.duration || 1} 期 · ${latest.notifyEnabled === false ? '靜音' : '🔔 已開通知'}）</div>
+      <div class="btn-stack" style="margin-top:8px;">
+        <button class="btn soft full" onclick="goSavedTab()">📌 查看／管理全部跟進飛</button>
+        <button class="btn full" onclick="goSlipChecker()">🧾 批次對獎歷史期數</button>
+      </div>`;
+    }
+    document.getElementById('unifiedSummaryBody').innerHTML = html;
+  }
+  window.discardLegacySlip = function() {
+    openConfirm('捨棄舊草稿', '確定要捨棄舊版草稿區入面嘅號碼？此操作不會影響已儲存跟進飛。', () => {
+      legacySlip = [];
+      saveLocalState();
+      renderUnifiedSummary();
+      showToast('已清除舊草稿');
+    });
+  };
+
+  window.sendFirstResultToChecker = function() {
+    if (lastResults.length === 0) return;
+    checkSelected = new Set(lastResults[0].nums);
+    checkPeriodLimit = 0;
+    document.getElementById('checkPeriodInput').value = '';
+    switchTab('check');
+    setCheckSubTab('single');
+    runSingleCheck();
+  };
+
+  // ==================== Tab 2: Trend Analysis + Multi-Group Select ====================
+  window.setGroupCount = function(g) {
+    groupCount = Math.max(2, Math.min(10, g));
+    document.getElementById('groupCountInput').value = groupCount;
+    document.querySelectorAll('[data-grp]').forEach(b => b.classList.toggle('active', Number(b.dataset.grp) === groupCount));
+    selectedGroupIndices.clear();
+    renderTrend();
+  };
+  window.setGroupInclSpecial = function(flag) {
+    groupInclSpecial = flag;
+    document.getElementById('btnInclSp1').classList.toggle('active', flag);
+    document.getElementById('btnInclSp0').classList.toggle('active', !flag);
+    renderTrend();
+  };
+  window.toggleGroupSelect = function(idx) {
+    if (selectedGroupIndices.has(idx)) selectedGroupIndices.delete(idx);
+    else selectedGroupIndices.add(idx);
+    updateGroupSelectionUI();
+  };
+  window.selectAllGroups = function() {
+    selectedGroupIndices = new Set(lastGroups.map((_, i) => i));
+    updateGroupSelectionUI();
+  };
+  window.clearSelectedGroups = function() {
+    selectedGroupIndices.clear();
+    updateGroupSelectionUI();
+  };
+  function updateGroupSelectionUI() {
+    const sel = Array.from(selectedGroupIndices).filter(i => i >= 0 && i < lastGroups.length).sort((a, b) => a - b);
+    let numCount = 0;
+    sel.forEach(i => { numCount += (lastGroups[i].mx - lastGroups[i].mn + 1); });
+    document.getElementById('groupSelBadge').textContent = `已選 ${sel.length} 組`;
+    const btn = document.getElementById('btnApplyGroups');
+    btn.disabled = sel.length === 0;
+    btn.textContent = sel.length === 0
+      ? '套用已選 0 組去抽籤'
+      : `套用已選 ${sel.length} 組去抽籤（共 ${numCount} 號）`;
+
+    document.querySelectorAll('#groupBars .grp-row').forEach(el => {
+      const i = Number(el.dataset.gidx);
+      const isOn = selectedGroupIndices.has(i);
+      el.classList.toggle('selected', isOn);
+      const chk = el.querySelector('.grp-chk');
+      if (chk) chk.textContent = isOn ? '✓ 已選' : '☐ 選取';
+    });
+  }
+  window.applySelectedGroupsToDraw = function() {
+    const sel = Array.from(selectedGroupIndices).filter(i => i >= 0 && i < lastGroups.length).sort((a, b) => a - b);
+    if (sel.length === 0) {
+      showToast('請先揀選至少 1 組區間');
+      return;
+    }
+    const pool = [];
+    const labels = [];
+    for (const idx of sel) {
+      const g = lastGroups[idx];
+      labels.push(`${g.mn}–${g.mx}`);
+      for (let n = g.mn; n <= g.mx; n++) pool.push(n);
+    }
+    pool.sort((a, b) => a - b);
+    if (sel.length === lastGroups.length) {
+      customRangePool = null;
+      customRangeLabels = [];
+      document.getElementById('rangeMin').value = 1;
+      document.getElementById('rangeMax').value = 49;
+    } else {
+      customRangePool = pool;
+      customRangeLabels = labels;
+      document.getElementById('rangeMin').value = pool[0];
+      document.getElementById('rangeMax').value = pool[pool.length - 1];
+    }
+    updateRangeUI();
+    switchTab('draw');
+    showToast(`已套用 ${sel.length} 組（共 ${pool.length} 號）至抽籤頁`);
+  };
+
+  window.toggleLuckyFromGrid = function(n) {
+    const had = luckySelected.has(n);
+    if (had) luckySelected.delete(n);
+    else luckySelected.add(n);
+    renderLuckyChips();
+    updateMixPreview();
+    renderTrend();
+    showToast(had ? `已移除心水 ${pad2(n)}` : `已加入心水 ${pad2(n)}`);
+  };
+
+  function zLabel(z) {
+    if (z >= 1.5) return `<span class="badge red">明顯偏熱 Z=${z.toFixed(2)}</span>`;
+    if (z >= 0.7) return `<span class="badge amber">偏熱 Z=${z.toFixed(2)}</span>`;
+    if (z <= -1.5) return `<span class="badge blue">明顯偏冷 Z=${z.toFixed(2)}</span>`;
+    if (z <= -0.7) return `<span class="badge teal">偏冷 Z=${z.toFixed(2)}</span>`;
+    return `<span class="badge gray">正常 Z=${z.toFixed(2)}</span>`;
+  }
+
+  function renderTrend() {
+    const draws = getAnalysisDraws();
+    const N = draws.length;
+    document.getElementById('trendRangeBadge').textContent = `近 ${N} 期`;
+    document.getElementById('trendPeriodInput').value = document.getElementById('periodInput').value;
+    if (N === 0) {
+      document.getElementById('trendMetaText').textContent = '暫無開獎資料。';
+      return;
+    }
+    document.getElementById('trendMetaText').textContent =
+      `區間：${draws[N - 1].date} 至 ${draws[0].date}（共 ${N} 期 · ${N * 7} 個波）`;
+
+    const freq = getFrequencies(draws, true);
+    const mu = N / 7;
+    const sigma = Math.sqrt(N * (1/7) * (6/7));
+    const items = [];
+    for (let n = 1; n <= 49; n++) {
+      const z = sigma > 0 ? (freq[n] - mu) / sigma : 0;
+      items.push({ n, c: freq[n], z });
+    }
+    const hot = items.slice().sort((a, b) => b.c - a.c || a.n - b.n).slice(0, 10);
+    const cold = items.slice().sort((a, b) => a.c - b.c || a.n - b.n).slice(0, 10);
+
+    document.getElementById('hotRankList').innerHTML = hot.map(x => `
+      <div class="rank-row">
+        <span class="row-wrap"><span class="ball sm ${ballColor(x.n)}">${pad2(x.n)}</span><strong>${x.c} 次</strong></span>
+        ${zLabel(x.z)}
+      </div>`).join('');
+
+    document.getElementById('coldRankList').innerHTML = cold.map(x => `
+      <div class="rank-row">
+        <span class="row-wrap"><span class="ball sm ${ballColor(x.n)}">${pad2(x.n)}</span><strong>${x.c} 次</strong></span>
+        ${zLabel(x.z)}
+      </div>`).join('');
+
+    let odd = 0, even = 0, small = 0, big = 0, rC = 0, bC = 0, gC = 0;
+    for (const d of draws) {
+      for (const n of [...d.nums, d.special]) {
+        if (n % 2 === 1) odd++; else even++;
+        if (n <= 24) small++; else big++;
+        if (RED_BALLS.has(n)) rC++; else if (BLUE_BALLS.has(n)) bC++; else gC++;
+      }
+    }
+    const totB = Math.max(1, N * 7);
+    const rBar = (label, c, cls='') => `
+      <div class="bar-row">
+        <div class="bar-head"><strong>${label}</strong><span>${c} 粒（${(c/totB*100).toFixed(1)}%）</span></div>
+        <div class="bar-track"><div class="bar-fill ${cls}" style="width:${(c/totB*100).toFixed(1)}%"></div></div>
+      </div>`;
+    document.getElementById('ratioBars').innerHTML =
+      rBar('單數', odd) + rBar('雙數', even, 'amber') +
+      rBar('細（1–24）', small, 'blue') + rBar('大（25–49）', big, 'red') +
+      rBar('紅波', rC, 'red') + rBar('藍波', bC, 'blue') + rBar('綠波', gC, 'green');
+
+    // Group distribution (2-10) with multi-select support
+    const g = groupCount;
+    const base = Math.floor(49 / g);
+    const rem = 49 % g;
+    const groups = [];
+    let curStart = 1;
+    for (let i = 0; i < g; i++) {
+      const sz = base + (i < rem ? 1 : 0);
+      const end = curStart + sz - 1;
+      groups.push({ mn: curStart, mx: end, sz, count: 0 });
+      curStart = end + 1;
+    }
+    lastGroups = groups;
+    const gFreq = getFrequencies(draws, groupInclSpecial);
+    const totalBallsG = N * (groupInclSpecial ? 7 : 6);
+    for (const grp of groups) {
+      for (let n = grp.mn; n <= grp.mx; n++) grp.count += gFreq[n];
+      grp.pct = totalBallsG > 0 ? grp.count / totalBallsG * 100 : 0;
+      grp.exp = totalBallsG * (grp.sz / 49);
+      grp.expPct = grp.sz / 49 * 100;
+    }
+
+    document.getElementById('groupBars').innerHTML = groups.map((grp, i) => {
+      const isOn = selectedGroupIndices.has(i);
+      return `
+      <div class="grp-row${isOn ? ' selected' : ''}" data-gidx="${i}" onclick="toggleGroupSelect(${i})">
+        <div class="bar-head" style="margin-bottom:4px;">
+          <span><strong>${grp.mn}–${grp.mx}</strong> <span class="muted">(${grp.count}粒 / ${grp.pct.toFixed(1)}% · 均 ${grp.expPct.toFixed(1)}%)</span></span>
+          <span class="grp-chk">${isOn ? '✓ 已選' : '☐ 選取'}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, grp.pct * 1.4).toFixed(1)}%"></div></div>
+      </div>`;
+    }).join('');
+    updateGroupSelectionUI();
+
+    let chi2 = 0, minExp = Infinity;
+    for (const grp of groups) {
+      minExp = Math.min(minExp, grp.exp);
+      if (grp.exp > 0) chi2 += Math.pow(grp.count - grp.exp, 2) / grp.exp;
+    }
+    const df = g - 1;
+    const crit05 = [0, 3.84, 5.99, 7.81, 9.49, 11.07, 12.59, 14.07, 15.51, 16.92][df] || 16.92;
+    const maxG = groups.slice().sort((a, b) => (b.pct - b.expPct) - (a.pct - a.expPct))[0];
+    const minG = groups.slice().sort((a, b) => (a.pct - a.expPct) - (b.pct - b.expPct))[0];
+    let verdict = chi2 >= crit05
+      ? '統計分佈：個別區間開出比例有較明顯偏離，屬近期較突出波動。'
+      : '統計分佈：各區開出比例整體接近平均，未見明顯失衡。';
+    if (minExp < 5) verdict += '（樣本較少，建議拉長至 30 期以上再作參考。）';
+    document.getElementById('groupConclusion').innerHTML =
+      `近 ${N} 期「<strong>${maxG.mn}–${maxG.mx}</strong>」最旺（佔 ${maxG.pct.toFixed(1)}%，較平均高 ${(maxG.pct - maxG.expPct).toFixed(1)}%）；「<strong>${minG.mn}–${minG.mx}</strong>」最少（佔 ${minG.pct.toFixed(1)}%）。<br/>${verdict}`;
+
+    // 1-49 grid
+    let ghtml = '';
+    for (let n = 1; n <= 49; n++) {
+      ghtml += `<button type="button" class="pick-cell c-${ballColor(n)}${luckySelected.has(n) ? ' selected' : ''}" onclick="toggleLuckyFromGrid(${n})">${pad2(n)}<span class="cnt">${freq[n]}次</span></button>`;
+    }
+    document.getElementById('freqGrid').innerHTML = ghtml;
+  }
+
+  // ==================== Tab 3: Unified Saved Tickets & Auto Cloud Sync ====================
+  function recheckAllSavedTicketsLocally() {
+    if (allDraws.length === 0 || savedTickets.length === 0) return;
+    const drawsAsc = allDraws.slice().reverse();
+    let dirty = false;
+    for (const t of savedTickets) {
+      const dur = Math.max(1, Number(t.duration) || 1);
+      // 修正：僅以日期比較（d.date > baseDrawDate），避免期號校準後誤判同日舊期
+      const qual = drawsAsc.filter(d => !t.baseDrawDate || d.date > t.baseDrawDate).slice(0, dur);
+
+      t.checkedDraws = t.checkedDraws || {};
+      for (const d of qual) {
+        const dk = drawKey(d);
+        const sameDateExists = Object.keys(t.checkedDraws).some(k => k.startsWith(`${d.date}|`));
+        if (!sameDateExists) {
+          const counts = {};
+          let fixedPayout = 0, won = false;
+          for (const e of t.entries) {
+            const res = checkEntryAgainstDraw(e.nums, e.stake, d);
+            if (res.won) won = true;
+            fixedPayout += res.fixedPayout;
+            for (const [k, v] of Object.entries(res.counts)) counts[k] = (counts[k] || 0) + v;
+          }
+          t.checkedDraws[dk] = {
+            issue: d.issue || '', date: d.date, nums: d.nums, special: d.special,
+            won, counts, fixedPayout
+          };
+          if (won) {
+            t.hasUnreadWin = true;
+            t.lastWinSummary = `第 ${d.issue || d.date} 期：${formatPrizeText(counts, fixedPayout)}`;
+          }
+          dirty = true;
+        }
+      }
+      t.checkedCount = Object.keys(t.checkedDraws).length;
+      t.remaining = Math.max(0, dur - t.checkedCount);
+      if (t.remaining === 0) t.status = 'completed';
+    }
+    if (dirty) saveLocalState();
+    updateTopBadges();
+  }
+
+  function formatPrizeText(counts, fixedPayout) {
+    const parts = [];
+    for (const k of PRIZE_ORDER) {
+      if (counts[k] > 0) parts.push(`${PRIZE_LABELS[k]}×${fmtNum(counts[k])}注`);
+    }
+    const hasFloat = ['1','2','3'].some(k => counts[k] > 0);
+    let txt = parts.join('、') || '未中獎';
+    if (fixedPayout > 0) txt += `（固定獎金 $${fmtNum(fixedPayout)}）`;
+    else if (hasFloat) txt += '（浮動獎金按馬會公佈為準）';
+    return txt;
+  }
+
+  function updateTopBadges() {
+    const activeCount = savedTickets.filter(t => t.status !== 'completed').length;
+    const hasUnread = savedTickets.some(t => t.hasUnreadWin);
+    document.getElementById('topSavedCount').textContent = activeCount;
+    document.getElementById('topWinDot').style.display = hasUnread ? 'inline-block' : 'none';
+    document.getElementById('navWinDot').style.display = hasUnread ? 'block' : 'none';
+    document.getElementById('btnTopSaved').classList.toggle('has-win', hasUnread);
+    let syncTxt = '尚未設定私人 Gist（目前只喺本機開 App 時自動對獎）。';
+    if (gistConfig.id && gistConfig.token) {
+      syncTxt = pendingSync
+        ? `⚠️ 已連結私人 Gist（尾碼：…${gistConfig.id.slice(-6)}），有變更待補同步。`
+        : `✅ 已連結私人 Gist（尾碼：…${gistConfig.id.slice(-6)}）· 儲存及刪除自動雙寫同步。`;
+    }
+    document.getElementById('syncStatusText').textContent = syncTxt;
+    renderUnifiedSummary();
+  }
+
+  function mergeTicketLists(localList, remoteList, delIds) {
+    const delSet = new Set(delIds || []);
+    const byId = new Map();
+    for (const t of [...(remoteList || []), ...(localList || [])]) {
+      if (!t || !t.id || delSet.has(t.id)) continue;
+      const prev = byId.get(t.id);
+      if (!prev) {
+        byId.set(t.id, t);
+      } else {
+        // 合併：保留較多 checkedDraws、較新 updatedAt
+        const mergedChecked = Object.assign({}, prev.checkedDraws || {}, t.checkedDraws || {});
+        const pickNewer = (t.updatedAt || '') >= (prev.updatedAt || '') ? t : prev;
+        byId.set(t.id, Object.assign({}, pickNewer, { checkedDraws: mergedChecked }));
+      }
+    }
+    return Array.from(byId.values()).sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+  }
+
+  let saveModalSource = '';
+  window.openSaveModal = function(source, idx = 0) {
+    saveModalSource = source;
+    if (source === 'results') saveModalEntries = lastResults.map(r => ({ nums: r.nums.slice(), stake: r.stake }));
+    else if (source === 'single') saveModalEntries = [{ nums: lastResults[idx].nums.slice(), stake: lastResults[idx].stake }];
+    else if (source === 'legacy') saveModalEntries = legacySlip.map(r => ({ nums: r.nums.slice(), stake: r.stake }));
+    if (saveModalEntries.length === 0) { showToast('無可加入嘅號碼'); return; }
+
+    // 顯示即將加入嘅號碼波波（防誤觸確認）
+    document.getElementById('saveBallsPreview').innerHTML = saveModalEntries.map((e, i) => `
+      <div style="margin-bottom:${i === saveModalEntries.length - 1 ? 0 : 6}px;">
+        <div class="tiny muted" style="margin-bottom:3px;">第 ${i + 1} 條 · ${e.nums.length} 字（${e.stake === 'half' ? '半注' : '全注'}）</div>
+        ${renderBalls(e.nums, null, null, true)}
+      </div>
+    `).join('');
+
+    const today = new Date();
+    document.getElementById('saveNameInput').value = `六合彩飛（${saveModalEntries.length}條 · ${fmtDateYMD(today)}）`;
+    document.getElementById('saveNotifyCheckbox').checked = true; // 預設開啟中獎通知！
+
+    // 自動帶入上方「買幾多期」（1-100 期）
+    const prefDur = clampBuyDraws(document.getElementById('buyDrawsInput').value);
+    setSaveDuration(prefDur);
+
+    const totalBets = saveModalEntries.reduce((s, e) => s + nCr(e.nums.length, 6), 0);
+    const perCost = saveModalEntries.reduce((s, e) => s + nCr(e.nums.length, 6) * (e.stake === 'half' ? 5 : 10), 0);
+    document.getElementById('saveEntriesSummary').textContent =
+      `共 ${saveModalEntries.length} 條 / ${fmtNum(totalBets)} 注 · 每期 $${fmtNum(perCost)}`;
+    document.getElementById('saveModal').classList.add('open');
+  };
+  window.closeSaveModal = function() {
+    document.getElementById('saveModal').classList.remove('open');
+  };
+  window.setSaveDuration = function(d) {
+    const dur = clampBuyDraws(d);
+    document.getElementById('saveDurationInput').value = dur;
+    document.querySelectorAll('[data-sd]').forEach(b => b.classList.toggle('active', Number(b.dataset.sd) === dur));
+    const latest = allDraws[0] || null;
+    const sched = estimateFutureDraws(latest, dur);
+    const first = sched[0], last = sched[sched.length - 1];
+    const perCost = saveModalEntries.reduce((s, e) => s + nCr(e.nums.length, 6) * (e.stake === 'half' ? 5 : 10), 0);
+    document.getElementById('saveSchedulePreview').innerHTML =
+      `<strong>📅 預計跟進期數與日期：</strong><br/>` +
+      `開始：<strong>第 ${first.issue} 期</strong>（${first.date} 週${first.wd}）<br/>` +
+      `預計完結：<strong>第 ${last.issue} 期</strong>（${last.date} 週${last.wd}） · 共 <strong>${dur} 期</strong><br/>` +
+      `總投注額參考：<strong>$${fmtNum(perCost * dur)}</strong>`;
+  };
+  window.confirmSaveTicket = async function() {
+    const name = document.getElementById('saveNameInput').value.trim() || '已儲存跟進飛';
+    const dur = clampBuyDraws(document.getElementById('saveDurationInput').value);
+    const notifyEnabled = document.getElementById('saveNotifyCheckbox').checked;
+    const latest = allDraws[0] || null;
+    const baseIssue = latest ? normalizeBaseIssue(latest.date, latest.issue) : '';
+    const sched = estimateFutureDraws(latest, dur);
+    const ticket = {
+      id: `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      createdAt: fmtDateYMD(new Date()),
+      updatedAt: new Date().toISOString(),
+      baseDrawDate: latest ? latest.date : fmtDateYMD(new Date()),
+      baseDrawIssue: baseIssue,
+      duration: dur,
+      startIssue: sched[0].issue,
+      startDate: sched[0].date,
+      endIssue: sched[sched.length - 1].issue,
+      endDate: sched[sched.length - 1].date,
+      notifyEnabled,
+      entries: saveModalEntries,
+      checkedDraws: {},
+      checkedCount: 0,
+      remaining: dur,
+      status: 'active',
+      hasUnreadWin: false,
+      lastWinSummary: ''
+    };
+    savedTickets.unshift(ticket);
+    if (saveModalSource === 'legacy') legacySlip = [];
+    pendingSync = !!(gistConfig.id && gistConfig.token);
+    saveLocalState();
+    updateTopBadges();
+    closeSaveModal();
+
+    if (gistConfig.id && gistConfig.token) {
+      const ok = await pushTicketsToGist(true);
+      if (ok) showToast(`✅ 已同時儲存至本機及雲端（跟進 ${dur} 期${notifyEnabled ? ' · 已開通知' : ' · 靜音'}）`);
+      else showToast(`⚠️ 已先存本機，稍後有網會再補同步雲端`);
+    } else {
+      showToast(`✅ 已儲存至本機（跟進 ${dur} 期；未設定雲端同步）`);
+    }
+    renderSavedTickets();
+  };
+
+  window.markTicketRead = async function(id) {
+    const t = savedTickets.find(x => x.id === id);
+    if (!t) return;
+    t.hasUnreadWin = false;
+    t.updatedAt = new Date().toISOString();
+    pendingSync = !!(gistConfig.id && gistConfig.token);
+    saveLocalState();
+    updateTopBadges();
+    renderSavedTickets();
+    if (gistConfig.id && gistConfig.token) await pushTicketsToGist(true);
+  };
+  window.toggleTicketNotify = async function(id) {
+    const t = savedTickets.find(x => x.id === id);
+    if (!t) return;
+    t.notifyEnabled = t.notifyEnabled === false ? true : false;
+    t.updatedAt = new Date().toISOString();
+    pendingSync = !!(gistConfig.id && gistConfig.token);
+    saveLocalState();
+    renderSavedTickets();
+    if (gistConfig.id && gistConfig.token) {
+      const ok = await pushTicketsToGist(true);
+      showToast(ok ? (t.notifyEnabled ? '🔔 已開啟通知並同步雲端' : '已轉為靜音並同步雲端') : '已於本機切換，待補同步雲端');
+    } else {
+      showToast(t.notifyEnabled ? '🔔 已開啟通知' : '已轉為靜音紀錄');
+    }
+  };
+  window.deleteSavedTicket = function(id) {
+    const t = savedTickets.find(x => x.id === id);
+    const label = t ? `「${t.name}」` : '呢張跟進飛';
+    openConfirm('確認刪除跟進紀錄', `確定要刪除${label}嗎？確認後會同時從本機及雲端 Gist 移除。`, async () => {
+      savedTickets = savedTickets.filter(x => x.id !== id);
+      if (!deletedIds.includes(id)) deletedIds.push(id);
+      if (deletedIds.length > 200) deletedIds = deletedIds.slice(-200);
+      pendingSync = !!(gistConfig.id && gistConfig.token);
+      saveLocalState();
+      updateTopBadges();
+      renderSavedTickets();
+      if (gistConfig.id && gistConfig.token) {
+        const ok = await pushTicketsToGist(true);
+        showToast(ok ? '已同時從本機及雲端刪除' : '⚠️ 已於本機刪除，稍後有網會補同步刪除');
+      } else {
+        showToast('已刪除紀錄');
+      }
+    });
+  };
+  window.toggleSched = function(id) {
+    const el = document.getElementById(`sched_${id}`);
+    if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  };
+
+  function renderSavedTickets() {
+    updateTopBadges();
+    const box = document.getElementById('savedTicketsList');
+    if (savedTickets.length === 0) {
+      box.innerHTML = `<div class="card"><div class="muted">暫時未有已儲存跟進嘅飛。去「🎲 抽籤」抽完號碼，撳中度藍色 <strong>「➕ 全部加入跟進（有中先通知）」</strong> 並確認，就會喺呢度幫你睇實起止日期同自動對獎！</div></div>`;
+      return;
+    }
+    box.innerHTML = savedTickets.map(t => {
+      const dur = Math.max(1, Number(t.duration) || 1);
+      const checked = Number(t.checkedCount) || 0;
+      const rem = Math.max(0, dur - checked);
+      const pct = Math.min(100, checked / dur * 100);
+      const done = rem === 0 || t.status === 'completed';
+      const notifyOn = t.notifyEnabled !== false;
+      const statusBadge = t.hasUnreadWin
+        ? `<span class="badge red">🎉 已中獎 · 未讀</span>`
+        : (done ? `<span class="badge green">已完結</span>` : `<span class="badge teal">跟進中</span>`);
+
+      const checkedArr = Object.values(t.checkedDraws || {}).sort((a, b) => a.date.localeCompare(b.date));
+      const normBaseIss = normalizeBaseIssue(t.baseDrawDate, t.baseDrawIssue);
+      const lastRef = checkedArr.length > 0
+        ? { date: checkedArr[checkedArr.length - 1].date, issue: checkedArr[checkedArr.length - 1].issue }
+        : { date: t.baseDrawDate, issue: normBaseIss };
+      const upcoming = rem > 0 ? estimateFutureDraws(lastRef, Math.min(rem, 30)) : [];
+      const nextText = upcoming.length > 0
+        ? `下一期預計：<strong>第 ${upcoming[0].issue} 期</strong>（${upcoming[0].date} 週${upcoming[0].wd}）`
+        : '所有跟進期數已全部開獎對完';
+
+      const schedRows = [
+        ...checkedArr.map(c => `<div class="sched-row"><span><strong>${escapeHtml(c.issue || c.date)}</strong> (${c.date})</span><span class="${c.won ? 'badge red' : 'badge gray'}">${c.won ? escapeHtml(formatPrizeText(c.counts || {}, c.fixedPayout || 0)) : '未中'}</span></div>`),
+        ...upcoming.map(u => `<div class="sched-row"><span>第 ${u.issue} 期 (${u.date} 週${u.wd})</span><span class="badge teal">待開獎（預計）</span></div>`)
+      ];
+      if (rem > 30) schedRows.push(`<div class="tiny muted">⋯ 其餘 ${rem - 30} 期略</div>`);
+
+      const entriesHtml = t.entries.map(e => `<div style="margin-top:5px;">${renderBalls(e.nums, null, null, true)}</div>`).join('');
+      return `
+        <div class="card${t.hasUnreadWin ? ' win-card' : ''}" style="margin-top:10px;">
+          <div class="card-title">
+            <span>${escapeHtml(t.name)}</span>
+            ${statusBadge}
+          </div>
+          <div class="tiny muted">儲存於 ${escapeHtml(t.createdAt)} · 共 ${t.entries.length} 條 · 基準 ${escapeHtml(normBaseIss || t.baseDrawDate)} 之後起計 · ${notifyOn ? '🔔 中獎通知：開' : '🔕 靜音紀錄'}</div>
+          ${entriesHtml}
+          <div class="sched-box">
+            <div class="small bold" style="color:var(--primary);">📅 跟進期數與日期</div>
+            <div class="tiny" style="margin-top:3px;">起止：<strong>第 ${escapeHtml(t.startIssue || '—')} 期</strong> (${escapeHtml(t.startDate || '—')}) → <strong>第 ${escapeHtml(t.endIssue || '—')} 期</strong> (${escapeHtml(t.endDate || '—')})</div>
+            <div class="prog-track"><div class="prog-fill${done ? ' done' : ''}" style="width:${pct.toFixed(1)}%"></div></div>
+            <div class="tiny">進度：已對 <strong>${checked} / ${dur} 期</strong>（剩餘 <strong>${rem} 期</strong>） · ${nextText}</div>
+            <button class="btn sm soft full" style="margin-top:7px;" onclick="toggleSched('${t.id}')">📋 查看各期日期與對獎明細</button>
+            <div id="sched_${t.id}" style="display:none; margin-top:6px;">${schedRows.join('')}</div>
+          </div>
+          ${t.lastWinSummary ? `<div class="notice-box red">🏆 ${escapeHtml(t.lastWinSummary)}</div>` : ''}
+          <div class="row-wrap" style="margin-top:8px;">
+            ${t.hasUnreadWin ? `<button class="btn sm primary" onclick="markTicketRead('${t.id}')">標示已讀</button>` : ''}
+            <button class="btn sm" onclick="toggleTicketNotify('${t.id}')">${notifyOn ? '🔕 改靜音' : '🔔 開啟通知'}</button>
+            <button class="btn sm danger" onclick="deleteSavedTicket('${t.id}')">刪除紀錄</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ==================== Gist Cloud Sync ====================
+  window.openSettingsModal = function() {
+    document.getElementById('cfgGistId').value = gistConfig.id || '';
+    document.getElementById('cfgGistToken').value = gistConfig.token || '';
+    document.getElementById('settingsModal').classList.add('open');
+  };
+  window.closeSettingsModal = function() {
+    document.getElementById('settingsModal').classList.remove('open');
+  };
+  window.toggleTokenVis = function(show) {
+    document.getElementById('cfgGistToken').type = show ? 'text' : 'password';
+  };
+  window.saveGistSettings = async function() {
+    gistConfig = {
+      id: document.getElementById('cfgGistId').value.trim(),
+      token: document.getElementById('cfgGistToken').value.trim()
+    };
+    saveLocalState();
+    updateTopBadges();
+    if (gistConfig.id && gistConfig.token) {
+      const ok = await pullTicketsFromGist(true);
+      if (ok) showToast('Gist 連線成功並已同步！');
+    } else {
+      showToast('已儲存本機設定');
+    }
+    closeSettingsModal();
+  };
+  window.confirmResetLocal = function() {
+    openConfirm('重設本機快取', '確定要清除本機嘅手動紀錄同快取嗎？（不會刪除雲端 Gist 資料）', () => {
+      localStorage.removeItem(LS_KEY);
+      manualDraws = []; legacySlip = []; savedTickets = []; deletedIds = []; pendingSync = false; notifiedKeys = [];
+      updateTopBadges();
+      renderSavedTickets();
+      showToast('已重設本機快取');
+    });
+  };
+  window.pushTicketsToGist = async function(silent = false) {
+    if (!gistConfig.id || !gistConfig.token) {
+      if (!silent) { showToast('請先喺 ⚙️ 設定填入 Gist ID 同 Token'); openSettingsModal(); }
+      return false;
+    }
+    try {
+      const payload = {
+        updated_at: new Date().toISOString(),
+        deletedIds: deletedIds.slice(-200),
+        notifiedKeys,
+        tickets: savedTickets
+      };
+      const res = await fetch(`https://api.github.com/gists/${gistConfig.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${gistConfig.token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ files: { 'tickets.json': { content: JSON.stringify(payload, null, 2) } } })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      pendingSync = false;
+      saveLocalState();
+      updateTopBadges();
+      if (!silent) showToast('☁️ 已同步至私人 Gist！背景開獎後有中就會通知你');
+      return true;
+    } catch (e) {
+      pendingSync = true;
+      saveLocalState();
+      updateTopBadges();
+      if (!silent) showToast(`Gist 上載失敗：${e.message}`);
+      return false;
+    }
+  };
+  window.pullTicketsFromGist = async function(silent = false) {
+    if (!gistConfig.id || !gistConfig.token) {
+      if (!silent) { showToast('請先喺 ⚙️ 設定填入 Gist ID 同 Token'); openSettingsModal(); }
+      return false;
+    }
+    try {
+      const res = await fetch(`https://api.github.com/gists/${gistConfig.id}`, {
+        headers: {
+          'Authorization': `Bearer ${gistConfig.token}`,
+          'Accept': 'application/vnd.github+json'
+        },
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const file = data.files && data.files['tickets.json'];
+      if (!file) throw new Error('Gist 入面搵唔到 tickets.json');
+      const parsed = JSON.parse(file.content || '{}');
+      const remoteDel = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
+      deletedIds = Array.from(new Set([...deletedIds, ...remoteDel])).slice(-200);
+      const remoteTickets = Array.isArray(parsed.tickets) ? parsed.tickets : [];
+      savedTickets = mergeTicketLists(savedTickets, remoteTickets, deletedIds);
+      if (Array.isArray(parsed.notifiedKeys)) {
+        notifiedKeys = Array.from(new Set([...notifiedKeys, ...parsed.notifiedKeys]));
+      }
+      recheckAllSavedTicketsLocally();
+      saveLocalState();
+      renderSavedTickets();
+
+      if (pendingSync) {
+        await pushTicketsToGist(true);
+      }
+      if (!silent) showToast('🔄 已由私人 Gist 合併並拉取最新對獎紀錄');
+      return true;
+    } catch (e) {
+      if (!silent) showToast(`Gist 拉取失敗：${e.message}`);
+      return false;
+    }
+  };
+
+  // ==================== Tab 3: 6-49 Checker & Unified Ticket Checker ====================
+  function renderCheckPicker() {
+    document.getElementById('checkSelCount').textContent = `已選 ${checkSelected.size} 個`;
+    let html = '';
+    for (let n = 1; n <= 49; n++) {
+      html += `<button type="button" class="pick-cell c-${ballColor(n)}${checkSelected.has(n) ? ' selected' : ''}" onclick="toggleCheckBall(${n})">${pad2(n)}</button>`;
+    }
+    document.getElementById('checkPickerGrid').innerHTML = html;
+  }
+  window.toggleCheckBall = function(n) {
+    if (checkSelected.has(n)) checkSelected.delete(n); else checkSelected.add(n);
+    renderCheckPicker();
+  };
+  window.checkSelectAll = function() {
+    checkSelected = new Set(Array.from({ length: 49 }, (_, i) => i + 1));
+    renderCheckPicker();
+  };
+  window.checkClear = function() {
+    checkSelected.clear();
+    renderCheckPicker();
+  };
+  window.checkFillDrawRange = function() {
+    checkSelected = new Set(getActivePool());
+    renderCheckPicker();
+  };
+  window.setCheckPeriod = function(p) {
+    checkPeriodLimit = p;
+    document.getElementById('checkPeriodInput').value = p > 0 ? p : '';
+    document.querySelectorAll('[data-cp]').forEach(b => b.classList.toggle('active', Number(b.dataset.cp) === p));
+  };
+  window.setCheckStake = function(s) {
+    checkStakeType = s;
+    document.getElementById('checkStakeFull').classList.toggle('active', s === 'full');
+    document.getElementById('checkStakeHalf').classList.toggle('active', s === 'half');
+  };
+  window.setSlipCheckPeriod = function(p) {
+    slipCheckPeriodLimit = p;
+    document.getElementById('slipCheckPeriodInput').value = p > 0 ? p : '';
+    document.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('active', Number(b.dataset.sp) === p));
+  };
+
+  function runBatchCheck(entries, limit, targetId) {
+    const box = document.getElementById(targetId);
+    if (allDraws.length === 0) { box.innerHTML = `<div class="card muted">暫無歷史開獎紀錄。</div>`; return; }
+    const draws = limit > 0 ? allDraws.slice(0, Math.min(limit, allDraws.length)) : allDraws;
+    const t0 = performance.now();
+    const prizeDraws = { '1':0,'2':0,'3':0,'4':0,'5':0,'6':0,'7':0 };
+    const prizeBets = { '1':0,'2':0,'3':0,'4':0,'5':0,'6':0,'7':0 };
+    const prizeFixed = { '4':0,'5':0,'6':0,'7':0 };
+    let totalWinDraws = 0, totalFixed = 0;
+    const winList = [];
+
+    for (const d of draws) {
+      const hitTiers = new Set();
+      let drawFixed = 0;
+      const drawCounts = {};
+      for (const e of entries) {
+        const res = checkEntryAgainstDraw(e.nums, e.stake, d);
+        const scale = e.stake === 'half' ? 0.5 : 1;
+        if (res.won) {
+          drawFixed += res.fixedPayout;
+          for (const [k, v] of Object.entries(res.counts)) {
+            hitTiers.add(k);
+            prizeBets[k] += v;
+            if (FIXED_PRIZES[k]) prizeFixed[k] += v * FIXED_PRIZES[k] * scale;
+            drawCounts[k] = (drawCounts[k] || 0) + v;
+          }
+        }
+      }
+      if (hitTiers.size > 0) {
+        totalWinDraws++;
+        totalFixed += drawFixed;
+        for (const k of hitTiers) prizeDraws[k]++;
+        winList.push({ draw: d, counts: drawCounts, fixed: drawFixed, best: PRIZE_ORDER.find(k => hitTiers.has(k)) });
+      }
+    }
+    const ms = (performance.now() - t0).toFixed(1);
+    const totalBetsPerDraw = entries.reduce((s, e) => s + nCr(e.nums.length, 6), 0);
+    const totalCostPerDraw = entries.reduce((s, e) => s + nCr(e.nums.length, 6) * (e.stake === 'half' ? 5 : 10), 0);
+    const totalCostAll = totalCostPerDraw * draws.length;
+    const pRate = draws.length > 0 ? (totalWinDraws / draws.length * 100) : 0;
+
+    winList.sort((a, b) => Number(a.best) - Number(b.best) || b.draw.date.localeCompare(a.draw.date));
+    const shown = winList.slice(0, 50);
+
+    const rowsHtml = PRIZE_ORDER.map(k => `
+      <tr>
+        <td><strong>${PRIZE_LABELS[k]}</strong></td>
+        <td class="num">${fmtNum(prizeDraws[k])} 期</td>
+        <td class="num">${fmtNum(prizeBets[k])} 注</td>
+        <td class="num">${FIXED_PRIZES[k] ? '$' + fmtNum(prizeFixed[k]) : '浮動'}</td>
+      </tr>`).join('');
+
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>對獎結果（${fmtNum(draws.length)} 期）</span>
+          <span class="badge teal">${ms} ms</span>
+        </div>
+        <div class="tiny muted" style="margin-bottom:6px;">
+          區間：${draws[draws.length - 1].date} 至 ${draws[0].date} · 合共 ${entries.length} 條 / 每期 ${fmtNum(totalBetsPerDraw)} 注（$${fmtNum(totalCostPerDraw)}） · 累計總本金 $${fmtNum(totalCostAll)}
+        </div>
+        <div class="kpi-grid" style="margin-bottom:8px;">
+          <div class="kpi"><div class="kpi-label">中過期數</div><div class="kpi-val">${fmtNum(totalWinDraws)} 期</div><div class="kpi-sub">${pRate.toFixed(2)}%</div></div>
+          <div class="kpi"><div class="kpi-label">固定獎金累計</div><div class="kpi-val">$${fmtNum(Math.round(totalFixed))}</div><div class="kpi-sub">未計頭二三獎</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>獎項</th><th class="num">中過期數</th><th class="num">合共注數</th><th class="num">固定獎金</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="tiny muted" style="margin-top:6px;">註：當一次選取多個號碼時，頭二三獎屬浮動獎金故只列注數；下方明細最多顯示最高獎／最新 50 期。</div>
+        ${shown.length > 0 ? `<button class="btn sm soft full" style="margin-top:8px;" onclick="const el=this.nextElementSibling; el.style.display=el.style.display==='none'?'block':'none';">展開中獎期數明細（${shown.length} / ${fmtNum(winList.length)}）</button>
+        <div style="display:none; margin-top:8px;">
+          ${shown.map(w => `<div class="history-item">
+            <div class="history-head"><strong>${escapeHtml(w.draw.issue || w.draw.date)} (${w.draw.date})</strong><span class="badge red">${PRIZE_LABELS[w.best]}</span></div>
+            ${renderBalls(w.draw.nums, w.draw.special, entries.length === 1 ? new Set(entries[0].nums) : null, true)}
+            <div class="tiny muted" style="margin-top:4px;">${escapeHtml(formatPrizeText(w.counts, w.fixed))}</div>
+          </div>`).join('')}
+        </div>` : ''}
+      </div>`;
+  }
+
+  window.runSingleCheck = function() {
+    if (checkSelected.size < 6) { showToast('請至少揀選 6 個號碼'); return; }
+    const custom = parseInt(document.getElementById('checkPeriodInput').value, 10);
+    const limit = custom > 0 ? custom : checkPeriodLimit;
+    runBatchCheck([{ nums: Array.from(checkSelected).sort((a, b) => a - b), stake: checkStakeType }], limit, 'singleCheckResult');
+  };
+  window.runSlipCheck = function() {
+    const inclDone = document.getElementById('slipIncludeCompleted').checked;
+    const targets = savedTickets.filter(t => inclDone || t.status !== 'completed');
+    const entries = [];
+    for (const t of targets) {
+      for (const e of (t.entries || [])) {
+        entries.push({ nums: e.nums, stake: e.stake || 'full' });
+      }
+    }
+    if (entries.length === 0) {
+      document.getElementById('slipCheckResult').innerHTML = `<div class="card muted">目前統一跟進清單未有飛可對獎，先去「🎲 抽籤」加入跟進再返嚟對啦！</div>`;
+      return;
+    }
+    const custom = parseInt(document.getElementById('slipCheckPeriodInput').value, 10);
+    const limit = custom > 0 ? custom : slipCheckPeriodLimit;
+    runBatchCheck(entries, limit, 'slipCheckResult');
+  };
+
+  function renderCheckerTab() {
+    renderSavedTickets();
+    renderCheckPicker();
+  }
+
+  // ==================== Tab 4: History ====================
+  window.setHistLimit = function(l) {
+    histLimit = l;
+    histRendered = 100;
+    document.getElementById('histLimitInput').value = l > 0 ? l : '';
+    document.querySelectorAll('[data-hl]').forEach(b => b.classList.toggle('active', Number(b.dataset.hl) === l));
+    renderHistory();
+  };
+  window.applyHistLimitInput = function() {
+    const v = parseInt(document.getElementById('histLimitInput').value, 10);
+    histLimit = v > 0 ? v : 0;
+    histRendered = 100;
+    document.querySelectorAll('[data-hl]').forEach(b => b.classList.toggle('active', Number(b.dataset.hl) === histLimit));
+    renderHistory();
+  };
+  window.loadMoreHistory = function() {
+    histRendered += 100;
+    renderHistory();
+  };
+  window.toggleManualForm = function() {
+    const el = document.getElementById('manualAddForm');
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  };
+  window.saveManualDraw = function() {
+    const issue = document.getElementById('mIssue').value.trim();
+    const rawDate = document.getElementById('mDate').value;
+    const nums = parseNumsText(document.getElementById('mNums').value);
+    const sp = parseInt(document.getElementById('mSpecial').value, 10);
+    if (!rawDate || nums.length !== 6 || !(sp >= 1 && sp <= 49) || nums.includes(sp)) {
+      showToast('請輸入正確日期、6 個不重複正碼同 1 個特別號');
+      return;
+    }
+    const dStr = rawDate.replace(/-/g, '/');
+    manualDraws.push({ issue: issue || `${dStr.slice(2,4)}/補`, date: dStr, nums, special: sp });
+    saveLocalState();
+    loadHistoryJson();
+    document.getElementById('manualAddForm').style.display = 'none';
+    showToast('已在本機補錄該期開獎！');
+  };
+
+  function renderHistory() {
+    document.getElementById('histTotalBadge').textContent = `${fmtNum(allDraws.length)} 期`;
+    document.getElementById('histMetaInfo').textContent = historyMeta.updated_at
+      ? `history.json 最後更新：${historyMeta.updated_at.replace('T', ' ').slice(0, 19)}`
+      : '使用本機載入之 history.json';
+    const latest = allDraws[0];
+    document.getElementById('histIssueTip').innerHTML =
+      (latest && latest.date === '2026/12/27' && latest.issue === '26/135')
+        ? `<div class="notice-box amber" style="margin-bottom:8px;">上載新版 <code>update.py</code> 後於 GitHub Actions 手動跑一次 <strong>Update Mark Six</strong>，呢度就會自動修正為 <strong>26/137</strong>（跨年自動顯示 <strong>27/001</strong>）。</div>`
+        : '';
+
+    const subset = histLimit > 0 ? allDraws.slice(0, Math.min(histLimit, allDraws.length)) : allDraws;
+    const showArr = subset.slice(0, histRendered);
+    document.getElementById('historyList').innerHTML = showArr.length === 0
+      ? `<div class="muted">暫無開獎紀錄。</div>`
+      : showArr.map(d => `
+        <div class="history-item">
+          <div class="history-head">
+            <strong>第 ${escapeHtml(d.issue || '—')} 期</strong>
+            <span class="muted">${escapeHtml(d.date)}</span>
+          </div>
+          ${renderBalls(d.nums, d.special, null, true)}
+        </div>`).join('');
+    const btnMore = document.getElementById('btnLoadMoreHist');
+    if (subset.length > histRendered) {
+      btnMore.style.display = 'block';
+      btnMore.textContent = `載入更多（已顯示 ${showArr.length} / ${fmtNum(subset.length)} 期）`;
+    } else {
+      btnMore.style.display = 'none';
+    }
+  }
+
+  // ==================== Custom Confirm Modal ====================
+  function openConfirm(title, msg, onOk) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    pendingConfirmCb = onOk;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+  window.closeConfirmModal = function() {
+    document.getElementById('confirmModal').classList.remove('open');
+    pendingConfirmCb = null;
+  };
+  document.getElementById('confirmOkBtn').onclick = () => {
+    const cb = pendingConfirmCb;
+    closeConfirmModal();
+    if (cb) cb();
+  };
+
+  // ==================== Bind Inputs ====================
+  function bindEvents() {
+    const pIn = document.getElementById('periodInput');
+    const pRg = document.getElementById('periodRange');
+    const tIn = document.getElementById('trendPeriodInput');
+    const syncPeriod = val => {
+      const v = Math.max(1, Math.min(100, parseInt(val, 10) || 20));
+      pIn.value = v; pRg.value = v; tIn.value = v;
+      document.getElementById('periodBadge').textContent = `近 ${v} 期`;
+    };
+    pIn.addEventListener('input', () => syncPeriod(pIn.value));
+    pRg.addEventListener('input', () => syncPeriod(pRg.value));
+    tIn.addEventListener('input', () => { syncPeriod(tIn.value); renderTrend(); });
+
+    const hIn = document.getElementById('hotRatioInput');
+    const hRg = document.getElementById('hotRatioRange');
+    hIn.addEventListener('input', () => { hRg.value = Math.max(0, Math.min(100, parseInt(hIn.value, 10) || 0)); updateMixPreview(); });
+    hRg.addEventListener('input', () => { hIn.value = hRg.value; updateMixPreview(); });
+
+    document.getElementById('rangeMin').addEventListener('input', () => { customRangePool = null; customRangeLabels = []; updateRangeUI(); });
+    document.getElementById('rangeMax').addEventListener('input', () => { customRangePool = null; customRangeLabels = []; updateRangeUI(); });
+    document.getElementById('pickSize').addEventListener('change', () => { updateMixPreview(); updateDrawBudgetPreview(); });
+    document.getElementById('ticketCount').addEventListener('input', updateDrawBudgetPreview);
+
+    document.getElementById('buyDrawsInput').addEventListener('input', (ev) => {
+      if (ev.target.value === '') return;
+      const k = clampBuyDraws(ev.target.value);
+      document.getElementById('multiDrawInput').value = k;
+      document.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('active', Number(b.dataset.k) === k));
+      updateDrawBudgetPreview();
+      if (lastResults.length > 0) renderEvCard();
+    });
+    document.getElementById('buyDrawsInput').addEventListener('blur', (ev) => {
+      syncMultiKInputs(ev.target.value);
+    });
+
+    document.getElementById('multiDrawInput').addEventListener('input', (ev) => {
+      if (ev.target.value === '') return;
+      const k = clampBuyDraws(ev.target.value);
+      document.getElementById('buyDrawsInput').value = k;
+      document.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('active', Number(b.dataset.k) === k));
+      updateDrawBudgetPreview();
+      renderEvCard();
+    });
+    document.getElementById('multiDrawInput').addEventListener('blur', (ev) => {
+      syncMultiKInputs(ev.target.value);
+    });
+
+    document.getElementById('jackpotInput').addEventListener('input', () => {
+      document.getElementById('jpNormal').classList.remove('active');
+      document.getElementById('jp50m').classList.remove('active');
+      document.getElementById('jp100m').classList.remove('active');
+      renderEvCard();
+    });
+    document.getElementById('groupCountInput').addEventListener('input', () => {
+      const g = Math.max(2, Math.min(10, parseInt(document.getElementById('groupCountInput').value, 10) || 4));
+      groupCount = g;
+      selectedGroupIndices.clear();
+      document.querySelectorAll('[data-grp]').forEach(b => b.classList.toggle('active', Number(b.dataset.grp) === g));
+      renderTrend();
+    });
+    document.getElementById('saveDurationInput').addEventListener('input', (ev) => {
+      const raw = ev.target.value;
+      if (raw === '') return;
+      const dur = clampBuyDraws(raw);
+      document.querySelectorAll('[data-sd]').forEach(b => b.classList.toggle('active', Number(b.dataset.sd) === dur));
+      const sched = estimateFutureDraws(allDraws[0] || null, dur);
+      const first = sched[0], last = sched[sched.length - 1];
+      const perCost = saveModalEntries.reduce((s, e) => s + nCr(e.nums.length, 6) * (e.stake === 'half' ? 5 : 10), 0);
+      document.getElementById('saveSchedulePreview').innerHTML =
+        `<strong>📅 預計跟進期數與日期：</strong><br/>` +
+        `開始：<strong>第 ${first.issue} 期</strong>（${first.date} 週${first.wd}）<br/>` +
+        `預計完結：<strong>第 ${last.issue} 期</strong>（${last.date} 週${last.wd}） · 共 <strong>${dur} 期</strong><br/>` +
+        `總投注額參考：<strong>$${fmtNum(perCost * dur)}</strong>`;
+    });
+    document.getElementById('mDate').valueAsDate = new Date();
+  }
+
+  // ==================== Tab 5: Statistics (統計 · 1-49 活躍熱度排行) ====================
+  let statsInclSpecial = true;
+  const statsBaseWindows = [10, 20, 30];
+  let statsCustomWindows = [];
+  let statsMainWindow = 30;
+  let statsGreenOnly = true;
+  let statsSortKey = 'heat';
+  let statsSortDir = 'desc';
+  let statsBotMode = 30;
+
+  function statsGetAllWindows() {
+    return [...statsBaseWindows, ...statsCustomWindows].sort((a, b) => a - b);
+  }
+
+  function statsCnNum(n) {
+    const map = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    return (n >= 1 && n <= 10) ? map[n] : String(n);
+  }
+
+  function statsErf(x) {
+    const sign = x < 0 ? -1 : 1;
+    const ax = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * ax);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+    return sign * y;
+  }
+
+  function statsBinomCdf(k, n, p) {
+    if (n <= 0) return 0.5;
+    if (k < 0) return 0;
+    if (k >= n) return 1;
+    if (n > 120) {
+      const mu = n * p;
+      const sigma = Math.sqrt(n * p * (1 - p));
+      if (sigma <= 0) return k >= mu ? 1 : 0;
+      const z = (k + 0.5 - mu) / sigma;
+      return Math.max(0, Math.min(1, 0.5 * (1 + statsErf(z / Math.SQRT2))));
+    }
+    const q = 1 - p;
+    let prob = Math.pow(q, n);
+    let cdf = prob;
+    const ratio = p / q;
+    for (let i = 0; i < k; i++) {
+      prob = prob * ((n - i) / (i + 1)) * ratio;
+      cdf += prob;
+    }
+    return Math.max(0, Math.min(1, cdf));
+  }
+
+  function statsHeatBadgeHtml(heat) {
+    const val = heat.toFixed(1) + '%';
+    if (heat >= 70) {
+      return `<span class="heat-pill heat-pill-high" style="color:#166534;background:#dcfce7;border:1px solid #86efac;">${val}</span>`;
+    }
+    if (heat >= 30) {
+      return `<span class="heat-pill heat-pill-mid" style="color:#4b5563;background:#f3f4f6;border:1px solid #e5e7eb;">${val}</span>`;
+    }
+    return `<span class="heat-pill heat-pill-low" style="color:#b91c1c;background:#fee2e2;border:1px solid #fca5a5;">${val}</span>`;
+  }
+
+  function statsGapText(gap, totalN) {
+    if (gap === 0) return '0（剛開）';
+    if (gap >= totalN) return `${totalN}+ 期`;
+    return `${gap} 期`;
+  }
+
+  function computeStatsRows(windowVal, inclSpecial) {
+    const totalN = allDraws.length;
+    if (totalN === 0) return { actualW: 0, rows: [] };
+    const actualW = windowVal === 'all' ? totalN : Math.min(windowVal, totalN);
+    const slice = allDraws.slice(0, actualW);
+    const counts = Array(50).fill(0);
+    for (const d of slice) {
+      for (const n of d.nums) counts[n]++;
+      if (inclSpecial) counts[d.special]++;
+    }
+    const gaps = Array(50).fill(totalN);
+    let found = 0;
+    for (let i = 0; i < totalN && found < 49; i++) {
+      const d = allDraws[i];
+      for (const n of d.nums) {
+        if (gaps[n] === totalN) { gaps[n] = i; found++; }
+      }
+      if (inclSpecial && gaps[d.special] === totalN) {
+        gaps[d.special] = i; found++;
+      }
+    }
+    const p = inclSpecial ? (7 / 49) : (6 / 49);
+    const rows = [];
+    for (let n = 1; n <= 49; n++) {
+      const c = counts[n];
+      const g = gaps[n];
+      const hotX = statsBinomCdf(c, actualW, p);
+      const hotG = Math.pow(1 - p, g);
+      const heat = (0.5 * hotX + 0.5 * hotG) * 100;
+      rows.push({ num: n, count: c, gap: g, heat });
+    }
+    return { actualW, rows };
+  }
+
+  function statsGetTop10(w) {
+    const { actualW, rows } = computeStatsRows(w, statsInclSpecial);
+    const sorted = rows.slice().sort((a, b) => b.count - a.count || a.num - b.num);
+    return { actualW, sorted, top10: sorted.slice(0, 10) };
+  }
+
+  window.statsSetScope = function(incl) {
+    statsInclSpecial = !!incl;
+    document.getElementById('statsScopeIncl').classList.toggle('active', statsInclSpecial);
+    document.getElementById('statsScopeExcl').classList.toggle('active', !statsInclSpecial);
+    renderStats();
+  };
+
+  window.statsSelectMainWindow = function(w) {
+    statsMainWindow = w;
+    renderStats();
+  };
+
+  window.statsSelectBotMode = function(m) {
+    statsBotMode = m;
+    renderStats();
+  };
+
+  window.statsToggleGreenOnly = function(checked) {
+    statsGreenOnly = !!checked;
+    renderStats();
+  };
+
+  window.statsSetSort = function(key) {
+    if (statsSortKey === key) {
+      statsSortDir = statsSortDir === 'desc' ? 'asc' : 'desc';
+    } else {
+      statsSortKey = key;
+      statsSortDir = key === 'num' || key === 'gap' ? 'asc' : 'desc';
+    }
+    renderStats();
+  };
+
+  window.statsAddCustomWindow = function(source) {
+    const inp = document.getElementById(source === 'top' ? 'statsTopCustomInput' : 'statsBotCustomInput');
+    if (!inp) return;
+    let val = parseInt(inp.value, 10);
+    if (!Number.isInteger(val) || val < 1) {
+      showToast('請輸入大於 0 嘅期數（例如 50）');
+      return;
+    }
+    const maxN = allDraws.length;
+    if (maxN > 0 && val > maxN) {
+      val = maxN;
+      showToast(`已自動貼齊資料庫上限 ${maxN} 期`);
+    }
+    const allW = statsGetAllWindows();
+    if (!allW.includes(val)) {
+      statsCustomWindows.push(val);
+      statsCustomWindows.sort((a, b) => a - b);
+    }
+    if (source === 'top') {
+      statsMainWindow = val;
+    } else {
+      statsBotMode = val;
+    }
+    inp.value = '';
+    renderStats();
+  };
+
+  window.statsRemoveCustomWindow = function(ev, w) {
+    if (ev) ev.stopPropagation();
+    statsCustomWindows = statsCustomWindows.filter(x => x !== w);
+    if (statsMainWindow === w) statsMainWindow = 30;
+    if (statsBotMode === w) statsBotMode = 30;
+    renderStats();
+  };
+
+  function renderStats() {
+    const totalN = allDraws.length;
+    const badge = document.getElementById('statsDataBadge');
+    if (badge) badge.textContent = totalN > 0 ? `共 ${fmtNum(totalN)} 期真實數據` : '等待數據';
+
+    const scopeLabel = statsInclSpecial ? '包特別號（7個字，同馬會）' : '淨正碼（6個字）';
+    const scopeShort = statsInclSpecial ? '包特別號，每期 7 字' : '淨正碼，每期 6 字';
+    const botScopeEl = document.getElementById('statsBotScopeText');
+    if (botScopeEl) botScopeEl.textContent = `目前口徑：${scopeLabel}｜同分一律按號碼 01 → 49`;
+
+    const allW = statsGetAllWindows();
+
+    const topBar = document.getElementById('statsTopWinBar');
+    if (topBar) {
+      const btns = allW.map(w => {
+        const isCustom = !statsBaseWindows.includes(w);
+        const active = statsMainWindow === w ? ' active' : '';
+        const rm = isCustom ? `<span class="stats-rm" onclick="statsRemoveCustomWindow(event, ${w})" title="移除">×</span>` : '';
+        return `<button type="button" class="stats-pill-btn${active}" onclick="statsSelectMainWindow(${w})">近 ${w} 期${rm}</button>`;
+      }).join('');
+      const allActive = statsMainWindow === 'all' ? ' active' : '';
+      topBar.innerHTML = `
+        <span class="stats-ctrl-label">分析期數：</span>
+        ${btns}
+        <button type="button" class="stats-pill-btn${allActive}" onclick="statsSelectMainWindow('all')">全部</button>
+        <span class="stats-custom-wrap">
+          <span class="small bold">自訂</span>
+          <input type="number" id="statsTopCustomInput" class="stats-custom-input" min="1" max="${Math.max(100, totalN)}" placeholder="如 50" onkeydown="if(event.key==='Enter'){event.preventDefault();statsAddCustomWindow('top');}" />
+          <span class="small">期</span>
+          <button type="button" class="stats-add-btn" onclick="statsAddCustomWindow('top')">＋加入</button>
+        </span>`;
+    }
+
+    const botBar = document.getElementById('statsBotWinBar');
+    if (botBar) {
+      const btns = allW.map(w => {
+        const isCustom = !statsBaseWindows.includes(w);
+        const active = statsBotMode === w ? ' active' : '';
+        const rm = isCustom ? `<span class="stats-rm" onclick="statsRemoveCustomWindow(event, ${w})" title="移除">×</span>` : '';
+        return `<button type="button" class="stats-pill-btn${active}" onclick="statsSelectBotMode(${w})">近 ${w} 期${rm}</button>`;
+      }).join('');
+      const interLabel = `${statsCnNum(allW.length)}期交集對比`;
+      const interActive = statsBotMode === 'inter' ? ' active' : '';
+      botBar.innerHTML = `
+        ${btns}
+        <span class="stats-custom-wrap">
+          <span class="small bold">自訂</span>
+          <input type="number" id="statsBotCustomInput" class="stats-custom-input" min="1" max="${Math.max(100, totalN)}" placeholder="如 50" onkeydown="if(event.key==='Enter'){event.preventDefault();statsAddCustomWindow('bot');}" />
+          <span class="small">期</span>
+          <button type="button" class="stats-add-btn" onclick="statsAddCustomWindow('bot')">＋加入</button>
+        </span>
+        <button type="button" class="stats-pill-btn${interActive}" onclick="statsSelectBotMode('inter')">${interLabel}</button>`;
+    }
+
+    if (totalN === 0) {
+      document.getElementById('statsMainSummary').textContent = '尚未載入 history.json 歷史開獎資料。';
+      document.getElementById('statsMainTbody').innerHTML = '';
+      document.getElementById('statsBotHighlight').innerHTML = '<div class="muted">暫無資料</div>';
+      document.getElementById('statsBotThead').innerHTML = '';
+      document.getElementById('statsBotTbody').innerHTML = '';
+      return;
+    }
+
+    const { actualW, rows } = computeStatsRows(statsMainWindow, statsInclSpecial);
+    const p = statsInclSpecial ? (7 / 49) : (6 / 49);
+    const avgCount = (actualW * p).toFixed(2);
+    const winLabel = statsMainWindow === 'all' ? `全部 ${fmtNum(actualW)} 期` : `最近 ${actualW} 期`;
+    document.getElementById('statsMainSummary').textContent =
+      `分析${winLabel}（${scopeShort}，理論平均 ${avgCount} 次）`;
+
+    const filtered = statsGreenOnly ? rows.filter(r => r.heat >= 70) : rows.slice();
+    filtered.sort((a, b) => {
+      let diff = 0;
+      if (statsSortKey === 'num') diff = a.num - b.num;
+      else if (statsSortKey === 'count') diff = a.count - b.count;
+      else if (statsSortKey === 'gap') diff = a.gap - b.gap;
+      else diff = a.heat - b.heat;
+      if (diff !== 0) return statsSortDir === 'desc' ? -diff : diff;
+      return a.num - b.num;
+    });
+
+    document.getElementById('statsShownCount').textContent = `目前顯示 ${filtered.length} 個號碼（共 49 個）`;
+
+    document.querySelectorAll('#statsMainTable th.stats-th-sort').forEach(th => {
+      const k = th.dataset.skey;
+      const isSorted = k === statsSortKey;
+      th.classList.toggle('sorted', isSorted);
+      const arrow = th.querySelector('.stats-sort-arrow');
+      if (arrow) arrow.textContent = isSorted ? (statsSortDir === 'desc' ? '▼' : '▲') : '▲▼';
+    });
+
+    const tbody = document.getElementById('statsMainTbody');
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:16px;" class="muted">目前未有活躍熱度 ≥70% 嘅號碼，可先關閉上方「只顯示綠色」開關查看全部 49 個號碼。</td></tr>`;
+    } else {
+      tbody.innerHTML = filtered.map((r, idx) => `
+        <tr>
+          <td class="muted">${idx + 1}</td>
+          <td class="stats-num-cell">${pad2(r.num)}</td>
+          <td class="num">${r.count} 次</td>
+          <td class="num">${statsGapText(r.gap, totalN)}</td>
+          <td class="num">${statsHeatBadgeHtml(r.heat)}</td>
+        </tr>`).join('');
+    }
+
+    const botHi = document.getElementById('statsBotHighlight');
+    const botTitle = document.getElementById('statsBotTableTitle');
+    const botThead = document.getElementById('statsBotThead');
+    const botTbody = document.getElementById('statsBotTbody');
+
+    if (statsBotMode === 'inter') {
+      const perWin = allW.map(w => {
+        const res = statsGetTop10(w);
+        const topSet = new Set(res.top10.map(x => x.num));
+        const countMap = new Map(res.sorted.map(x => [x.num, x.count]));
+        return { w, actualW: res.actualW, topSet, countMap };
+      });
+      const interNums = [];
+      for (let n = 1; n <= 49; n++) {
+        if (perWin.every(pw => pw.topSet.has(n))) interNums.push(n);
+      }
+      const wListStr = allW.join(' / ');
+      const interTitle = `${statsCnNum(allW.length)}期交集出現次數對比`;
+
+      if (interNums.length === 0) {
+        botHi.innerHTML = `<div class="stats-highlight-title">同時入圍近 ${wListStr} 期 Top 10 的號碼（共 0 個）：</div><div class="muted small">呢 ${allW.length} 個期數暫時未有同時入圍 Top 10 嘅重疊號碼。</div>`;
+      } else {
+        botHi.innerHTML = `
+          <div class="stats-highlight-title">同時入圍近 ${wListStr} 期 Top 10 的號碼（共 ${interNums.length} 個）：</div>
+          <div class="stats-inter-balls">${interNums.map(n => `<span class="stats-inter-ball">${pad2(n)}</span>`).join('')}</div>`;
+      }
+
+      botTitle.textContent = interTitle;
+      botThead.innerHTML = `<tr><th>序號</th><th>號碼</th>${allW.map(w => `<th class="num">近 ${w} 期</th>`).join('')}</tr>`;
+      if (interNums.length === 0) {
+        botTbody.innerHTML = `<tr><td colspan="${allW.length + 2}" style="text-align:center; padding:14px;" class="muted">無重疊號碼</td></tr>`;
+      } else {
+        botTbody.innerHTML = interNums.map((n, idx) => `
+          <tr>
+            <td class="muted">${idx + 1}</td>
+            <td class="stats-num-cell">${pad2(n)}</td>
+            ${perWin.map(pw => `<td class="num">${pw.countMap.get(n) || 0} 次</td>`).join('')}
+          </tr>`).join('');
+      }
+    } else {
+      const targetW = typeof statsBotMode === 'number' ? statsBotMode : 30;
+      const { actualW: bW, sorted, top10 } = statsGetTop10(targetW);
+      const maxCount = sorted.length > 0 ? sorted[0].count : 0;
+      const maxItems = sorted.filter(x => x.count === maxCount);
+
+      botHi.innerHTML = `
+        <div class="stats-highlight-title">近 ${bW} 期出現最多號碼（最高 ${maxCount} 次，共 ${maxItems.length} 個並列）：</div>
+        <div class="stats-max-cards">
+          ${maxItems.map(x => `
+            <span class="stats-max-item">
+              <strong style="font-size:1.05em;">${pad2(x.num)}</strong>
+              <span>${x.count} 次</span>
+              <span class="muted">相隔 ${x.gap === 0 ? '0（剛開）' : x.gap + ' 期'}</span>
+              ${statsHeatBadgeHtml(x.heat)}
+            </span>`).join('')}
+        </div>`;
+
+      botTitle.textContent = `近 ${bW} 期 出現次數 Top 10`;
+      botThead.innerHTML = `<tr><th>排名</th><th>號碼</th><th class="num">出現次數</th><th class="num">相隔期數</th><th class="num">活躍熱度 %</th></tr>`;
+      botTbody.innerHTML = top10.map((r, idx) => `
+        <tr>
+          <td class="muted">${idx + 1}</td>
+          <td class="stats-num-cell">${pad2(r.num)}</td>
+          <td class="num">${r.count} 次</td>
+          <td class="num">${statsGapText(r.gap, totalN)}</td>
+          <td class="num">${statsHeatBadgeHtml(r.heat)}</td>
+        </tr>`).join('');
+    }
+  }
+
+  function refreshAllViews() {
+    updateRangeUI();
+    updateDrawBudgetPreview();
+    updateTopBadges();
+    renderTrend();
+    renderStats();
+    renderSavedTickets();
+    renderCheckPicker();
+    renderHistory();
+  }
+
+  // ==================== Init ====================
+  loadLocalState();
+  setFontSize(fontSize);
+  bindEvents();
+  loadHistoryJson().then(() => {
+    if (gistConfig.id && gistConfig.token) {
+      pullTicketsFromGist(true);
+    }
+  });
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      if (reg && reg.update) reg.update().catch(() => {});
+    }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
