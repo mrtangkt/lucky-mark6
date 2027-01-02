@@ -765,7 +765,7 @@
       background: rgba(255, 255, 255, 0.98);
       border-top: 1px solid var(--line);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
       z-index: 40;
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
@@ -926,6 +926,272 @@
       flex-wrap: wrap;
     }
     .rank-row:last-child { border-bottom: none; }
+
+    /* ==================== TAB: 統計 (1-49 活躍熱度排行) ==================== */
+    .stats-tab .stats-ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stats-tab .stats-ctrl-label {
+      font-weight: 700;
+      font-size: 0.88em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .stats-tab .stats-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.84em;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.2;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .stats-tab .stats-pill-btn.active {
+      background: #166534;
+      border-color: #166534;
+      color: #ffffff;
+    }
+    .stats-tab .stats-pill-btn .stats-rm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.12);
+      color: inherit;
+      font-size: 0.9em;
+      line-height: 1;
+      margin-left: 2px;
+    }
+    .stats-tab .stats-pill-btn.active .stats-rm {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .stats-tab .stats-custom-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .stats-tab .stats-custom-input {
+      width: 96px;
+      min-width: 90px;
+      flex-shrink: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.86em;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .stats-tab .stats-add-btn {
+      border: 1px solid #166534;
+      background: #166534;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.84em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .stats-tab .stats-add-btn:active {
+      transform: scale(0.97);
+    }
+    .stats-tab .stats-toggle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      margin-bottom: 8px;
+    }
+    .stats-tab .stats-switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.86em;
+      color: #14532d;
+      cursor: pointer;
+      user-select: none;
+    }
+    .stats-tab .stats-switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .stats-tab .stats-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .stats-tab .stats-slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    .stats-tab .stats-slider::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s;
+    }
+    .stats-tab .stats-switch input:checked + .stats-slider {
+      background: #166534;
+    }
+    .stats-tab .stats-switch input:checked + .stats-slider::before {
+      transform: translateX(18px);
+    }
+    .stats-tab .stats-legend {
+      font-size: 0.78em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    .stats-tab .stats-note {
+      font-size: 0.78em;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
+    }
+    .stats-tab .stats-summary {
+      font-size: 0.84em;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .stats-tab .stats-th-sort {
+      cursor: pointer;
+      user-select: none;
+    }
+    .stats-tab .stats-th-sort:hover {
+      background: #e2edf3;
+    }
+    .stats-tab .stats-sort-arrow {
+      font-size: 0.78em;
+      margin-left: 2px;
+      opacity: 0.45;
+    }
+    .stats-tab .stats-th-sort.sorted .stats-sort-arrow {
+      opacity: 1;
+      color: #166534;
+    }
+    .stats-tab .stats-num-cell {
+      font-weight: 800;
+      font-size: 0.96em;
+      color: var(--ink);
+    }
+    /* High-contrast pill badges for 活躍熱度 % */
+    .stats-tab .heat-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .stats-tab .heat-pill-high {
+      color: #166534 !important;
+      background: #dcfce7 !important;
+      border: 1px solid #86efac !important;
+    }
+    .stats-tab .heat-pill-mid {
+      color: #4b5563 !important;
+      background: #f3f4f6 !important;
+      border: 1px solid #e5e7eb !important;
+    }
+    .stats-tab .heat-pill-low {
+      color: #b91c1c !important;
+      background: #fee2e2 !important;
+      border: 1px solid #fca5a5 !important;
+    }
+    .stats-tab .stats-highlight-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .stats-tab .stats-highlight-title {
+      font-weight: 700;
+      font-size: 0.85em;
+      color: #14532d;
+      margin-bottom: 7px;
+    }
+    .stats-tab .stats-max-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .stats-tab .stats-max-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 0.84em;
+    }
+    .stats-tab .stats-inter-balls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .stats-tab .stats-inter-ball {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #166534;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.86em;
+    }
+    .stats-tab .stats-sub-title {
+      font-weight: 800;
+      font-size: 0.88em;
+      color: var(--primary);
+      margin: 8px 0 6px;
+    }
   </style>
 </head>
 <body>
@@ -1359,6 +1625,79 @@
         <button class="btn soft full" id="btnLoadMoreHist" style="display:none; margin-top:8px;" onclick="loadMoreHistory()">載入更多（下 100 期）</button>
       </div>
     </section>
+
+    <!-- ==================== TAB 5: STATS (統計 · 1–49 活躍熱度排行) ==================== -->
+    <section id="tab-stats" class="tab-panel stats-tab">
+      <div class="card">
+        <div class="card-title">
+          <span>📈 1–49 活躍熱度排行</span>
+          <span class="badge green" id="statsDataBadge">真實數據</span>
+        </div>
+
+        <div class="stats-ctrl-row">
+          <span class="stats-ctrl-label">統計口徑：</span>
+          <button type="button" class="stats-pill-btn active" id="statsScopeIncl" onclick="statsSetScope(true)">包特別號（7個字，同馬會）</button>
+          <button type="button" class="stats-pill-btn" id="statsScopeExcl" onclick="statsSetScope(false)">淨正碼（6個字）</button>
+        </div>
+
+        <div class="stats-ctrl-row" id="statsTopWinBar"></div>
+
+        <div class="stats-toggle-bar">
+          <label class="stats-switch-label">
+            <span class="stats-switch">
+              <input type="checkbox" id="statsGreenOnlyToggle" checked onchange="statsToggleGreenOnly(this.checked)" />
+              <span class="stats-slider"></span>
+            </span>
+            <span>只顯示綠色（活躍熱度 ≥70%）</span>
+          </label>
+          <span class="badge green" id="statsShownCount">目前顯示 0 個號碼（共 49 個）</span>
+        </div>
+
+        <div class="stats-legend">
+          🟢 ≥70% 高活躍（深綠）｜⚪ 30%–69.9% 平均（深灰）｜🔴 &lt;30% 偏冷（深紅）
+        </div>
+        <div class="stats-note">
+          註：活躍熱度 % 反映過去期數相對理論值嘅活躍程度，並非下期開出真實機率。點擊表頭可切換大至細／細至大（同分一律按號碼 01 → 49）。
+        </div>
+        <div class="stats-summary" id="statsMainSummary">正在載入真實開獎數據⋯</div>
+
+        <div class="table-wrap">
+          <table id="statsMainTable">
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th class="stats-th-sort" data-skey="num" onclick="statsSetSort('num')">號碼<span class="stats-sort-arrow">▲▼</span></th>
+                <th class="num stats-th-sort" data-skey="count" onclick="statsSetSort('count')">出現次數<span class="stats-sort-arrow">▲▼</span></th>
+                <th class="num stats-th-sort" data-skey="gap" onclick="statsSetSort('gap')">相隔期數<span class="stats-sort-arrow">▲▼</span></th>
+                <th class="num stats-th-sort sorted" data-skey="heat" onclick="statsSetSort('heat')">活躍熱度 %<span class="stats-sort-arrow">▼</span></th>
+              </tr>
+            </thead>
+            <tbody id="statsMainTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔥 動態多期出現最多號碼與交集對比</span>
+        </div>
+        <div class="tiny muted" id="statsBotScopeText" style="margin-bottom:8px;">
+          目前口徑：包特別號（7個字，同馬會）｜同分一律按號碼 01 → 49
+        </div>
+
+        <div class="stats-ctrl-row" id="statsBotWinBar"></div>
+
+        <div class="stats-highlight-box" id="statsBotHighlight"></div>
+
+        <div class="stats-sub-title" id="statsBotTableTitle">近 30 期 出現次數 Top 10</div>
+        <div class="table-wrap">
+          <table id="statsBotTable">
+            <thead id="statsBotThead"></thead>
+            <tbody id="statsBotTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Bottom Navigation -->
@@ -1368,6 +1707,9 @@
     </button>
     <button class="nav-btn" data-tab="trend" onclick="switchTab('trend')">
       <span class="ico">📊</span><span>走勢</span>
+    </button>
+    <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+      <span class="ico">📈</span><span>統計</span>
     </button>
     <button class="nav-btn" data-tab="check" onclick="switchTab('check')">
       <span class="ico">🔎</span><span>對獎</span>
@@ -1751,6 +2093,7 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (tab === 'trend') renderTrend();
     if (tab === 'check') renderCheckerTab();
+    if (tab === 'stats') renderStats();
     if (tab === 'history') renderHistory();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -3293,11 +3636,360 @@
     document.getElementById('mDate').valueAsDate = new Date();
   }
 
+  // ==================== Tab 5: Statistics (統計 · 1-49 活躍熱度排行) ====================
+  let statsInclSpecial = true;
+  const statsBaseWindows = [10, 20, 30];
+  let statsCustomWindows = [];
+  let statsMainWindow = 30;
+  let statsGreenOnly = true;
+  let statsSortKey = 'heat';
+  let statsSortDir = 'desc';
+  let statsBotMode = 30;
+
+  function statsGetAllWindows() {
+    return [...statsBaseWindows, ...statsCustomWindows].sort((a, b) => a - b);
+  }
+
+  function statsCnNum(n) {
+    const map = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    return (n >= 1 && n <= 10) ? map[n] : String(n);
+  }
+
+  function statsErf(x) {
+    const sign = x < 0 ? -1 : 1;
+    const ax = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * ax);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+    return sign * y;
+  }
+
+  function statsBinomCdf(k, n, p) {
+    if (n <= 0) return 0.5;
+    if (k < 0) return 0;
+    if (k >= n) return 1;
+    if (n > 120) {
+      const mu = n * p;
+      const sigma = Math.sqrt(n * p * (1 - p));
+      if (sigma <= 0) return k >= mu ? 1 : 0;
+      const z = (k + 0.5 - mu) / sigma;
+      return Math.max(0, Math.min(1, 0.5 * (1 + statsErf(z / Math.SQRT2))));
+    }
+    const q = 1 - p;
+    let prob = Math.pow(q, n);
+    let cdf = prob;
+    const ratio = p / q;
+    for (let i = 0; i < k; i++) {
+      prob = prob * ((n - i) / (i + 1)) * ratio;
+      cdf += prob;
+    }
+    return Math.max(0, Math.min(1, cdf));
+  }
+
+  function statsHeatBadgeHtml(heat) {
+    const val = heat.toFixed(1) + '%';
+    if (heat >= 70) {
+      return `<span class="heat-pill heat-pill-high" style="color:#166534;background:#dcfce7;border:1px solid #86efac;">${val}</span>`;
+    }
+    if (heat >= 30) {
+      return `<span class="heat-pill heat-pill-mid" style="color:#4b5563;background:#f3f4f6;border:1px solid #e5e7eb;">${val}</span>`;
+    }
+    return `<span class="heat-pill heat-pill-low" style="color:#b91c1c;background:#fee2e2;border:1px solid #fca5a5;">${val}</span>`;
+  }
+
+  function statsGapText(gap, totalN) {
+    if (gap === 0) return '0（剛開）';
+    if (gap >= totalN) return `${totalN}+ 期`;
+    return `${gap} 期`;
+  }
+
+  function computeStatsRows(windowVal, inclSpecial) {
+    const totalN = allDraws.length;
+    if (totalN === 0) return { actualW: 0, rows: [] };
+    const actualW = windowVal === 'all' ? totalN : Math.min(windowVal, totalN);
+    const slice = allDraws.slice(0, actualW);
+    const counts = Array(50).fill(0);
+    for (const d of slice) {
+      for (const n of d.nums) counts[n]++;
+      if (inclSpecial) counts[d.special]++;
+    }
+    const gaps = Array(50).fill(totalN);
+    let found = 0;
+    for (let i = 0; i < totalN && found < 49; i++) {
+      const d = allDraws[i];
+      for (const n of d.nums) {
+        if (gaps[n] === totalN) { gaps[n] = i; found++; }
+      }
+      if (inclSpecial && gaps[d.special] === totalN) {
+        gaps[d.special] = i; found++;
+      }
+    }
+    const p = inclSpecial ? (7 / 49) : (6 / 49);
+    const rows = [];
+    for (let n = 1; n <= 49; n++) {
+      const c = counts[n];
+      const g = gaps[n];
+      const hotX = statsBinomCdf(c, actualW, p);
+      const hotG = Math.pow(1 - p, g);
+      const heat = (0.5 * hotX + 0.5 * hotG) * 100;
+      rows.push({ num: n, count: c, gap: g, heat });
+    }
+    return { actualW, rows };
+  }
+
+  function statsGetTop10(w) {
+    const { actualW, rows } = computeStatsRows(w, statsInclSpecial);
+    const sorted = rows.slice().sort((a, b) => b.count - a.count || a.num - b.num);
+    return { actualW, sorted, top10: sorted.slice(0, 10) };
+  }
+
+  window.statsSetScope = function(incl) {
+    statsInclSpecial = !!incl;
+    document.getElementById('statsScopeIncl').classList.toggle('active', statsInclSpecial);
+    document.getElementById('statsScopeExcl').classList.toggle('active', !statsInclSpecial);
+    renderStats();
+  };
+
+  window.statsSelectMainWindow = function(w) {
+    statsMainWindow = w;
+    renderStats();
+  };
+
+  window.statsSelectBotMode = function(m) {
+    statsBotMode = m;
+    renderStats();
+  };
+
+  window.statsToggleGreenOnly = function(checked) {
+    statsGreenOnly = !!checked;
+    renderStats();
+  };
+
+  window.statsSetSort = function(key) {
+    if (statsSortKey === key) {
+      statsSortDir = statsSortDir === 'desc' ? 'asc' : 'desc';
+    } else {
+      statsSortKey = key;
+      statsSortDir = key === 'num' || key === 'gap' ? 'asc' : 'desc';
+    }
+    renderStats();
+  };
+
+  window.statsAddCustomWindow = function(source) {
+    const inp = document.getElementById(source === 'top' ? 'statsTopCustomInput' : 'statsBotCustomInput');
+    if (!inp) return;
+    let val = parseInt(inp.value, 10);
+    if (!Number.isInteger(val) || val < 1) {
+      showToast('請輸入大於 0 嘅期數（例如 50）');
+      return;
+    }
+    const maxN = allDraws.length;
+    if (maxN > 0 && val > maxN) {
+      val = maxN;
+      showToast(`已自動貼齊資料庫上限 ${maxN} 期`);
+    }
+    const allW = statsGetAllWindows();
+    if (!allW.includes(val)) {
+      statsCustomWindows.push(val);
+      statsCustomWindows.sort((a, b) => a - b);
+    }
+    if (source === 'top') {
+      statsMainWindow = val;
+    } else {
+      statsBotMode = val;
+    }
+    inp.value = '';
+    renderStats();
+  };
+
+  window.statsRemoveCustomWindow = function(ev, w) {
+    if (ev) ev.stopPropagation();
+    statsCustomWindows = statsCustomWindows.filter(x => x !== w);
+    if (statsMainWindow === w) statsMainWindow = 30;
+    if (statsBotMode === w) statsBotMode = 30;
+    renderStats();
+  };
+
+  function renderStats() {
+    const totalN = allDraws.length;
+    const badge = document.getElementById('statsDataBadge');
+    if (badge) badge.textContent = totalN > 0 ? `共 ${fmtNum(totalN)} 期真實數據` : '等待數據';
+
+    const scopeLabel = statsInclSpecial ? '包特別號（7個字，同馬會）' : '淨正碼（6個字）';
+    const scopeShort = statsInclSpecial ? '包特別號，每期 7 字' : '淨正碼，每期 6 字';
+    const botScopeEl = document.getElementById('statsBotScopeText');
+    if (botScopeEl) botScopeEl.textContent = `目前口徑：${scopeLabel}｜同分一律按號碼 01 → 49`;
+
+    const allW = statsGetAllWindows();
+
+    const topBar = document.getElementById('statsTopWinBar');
+    if (topBar) {
+      const btns = allW.map(w => {
+        const isCustom = !statsBaseWindows.includes(w);
+        const active = statsMainWindow === w ? ' active' : '';
+        const rm = isCustom ? `<span class="stats-rm" onclick="statsRemoveCustomWindow(event, ${w})" title="移除">×</span>` : '';
+        return `<button type="button" class="stats-pill-btn${active}" onclick="statsSelectMainWindow(${w})">近 ${w} 期${rm}</button>`;
+      }).join('');
+      const allActive = statsMainWindow === 'all' ? ' active' : '';
+      topBar.innerHTML = `
+        <span class="stats-ctrl-label">分析期數：</span>
+        ${btns}
+        <button type="button" class="stats-pill-btn${allActive}" onclick="statsSelectMainWindow('all')">全部</button>
+        <span class="stats-custom-wrap">
+          <span class="small bold">自訂</span>
+          <input type="number" id="statsTopCustomInput" class="stats-custom-input" min="1" max="${Math.max(100, totalN)}" placeholder="如 50" onkeydown="if(event.key==='Enter'){event.preventDefault();statsAddCustomWindow('top');}" />
+          <span class="small">期</span>
+          <button type="button" class="stats-add-btn" onclick="statsAddCustomWindow('top')">＋加入</button>
+        </span>`;
+    }
+
+    const botBar = document.getElementById('statsBotWinBar');
+    if (botBar) {
+      const btns = allW.map(w => {
+        const isCustom = !statsBaseWindows.includes(w);
+        const active = statsBotMode === w ? ' active' : '';
+        const rm = isCustom ? `<span class="stats-rm" onclick="statsRemoveCustomWindow(event, ${w})" title="移除">×</span>` : '';
+        return `<button type="button" class="stats-pill-btn${active}" onclick="statsSelectBotMode(${w})">近 ${w} 期${rm}</button>`;
+      }).join('');
+      const interLabel = `${statsCnNum(allW.length)}期交集對比`;
+      const interActive = statsBotMode === 'inter' ? ' active' : '';
+      botBar.innerHTML = `
+        ${btns}
+        <span class="stats-custom-wrap">
+          <span class="small bold">自訂</span>
+          <input type="number" id="statsBotCustomInput" class="stats-custom-input" min="1" max="${Math.max(100, totalN)}" placeholder="如 50" onkeydown="if(event.key==='Enter'){event.preventDefault();statsAddCustomWindow('bot');}" />
+          <span class="small">期</span>
+          <button type="button" class="stats-add-btn" onclick="statsAddCustomWindow('bot')">＋加入</button>
+        </span>
+        <button type="button" class="stats-pill-btn${interActive}" onclick="statsSelectBotMode('inter')">${interLabel}</button>`;
+    }
+
+    if (totalN === 0) {
+      document.getElementById('statsMainSummary').textContent = '尚未載入 history.json 歷史開獎資料。';
+      document.getElementById('statsMainTbody').innerHTML = '';
+      document.getElementById('statsBotHighlight').innerHTML = '<div class="muted">暫無資料</div>';
+      document.getElementById('statsBotThead').innerHTML = '';
+      document.getElementById('statsBotTbody').innerHTML = '';
+      return;
+    }
+
+    const { actualW, rows } = computeStatsRows(statsMainWindow, statsInclSpecial);
+    const p = statsInclSpecial ? (7 / 49) : (6 / 49);
+    const avgCount = (actualW * p).toFixed(2);
+    const winLabel = statsMainWindow === 'all' ? `全部 ${fmtNum(actualW)} 期` : `最近 ${actualW} 期`;
+    document.getElementById('statsMainSummary').textContent =
+      `分析${winLabel}（${scopeShort}，理論平均 ${avgCount} 次）`;
+
+    const filtered = statsGreenOnly ? rows.filter(r => r.heat >= 70) : rows.slice();
+    filtered.sort((a, b) => {
+      let diff = 0;
+      if (statsSortKey === 'num') diff = a.num - b.num;
+      else if (statsSortKey === 'count') diff = a.count - b.count;
+      else if (statsSortKey === 'gap') diff = a.gap - b.gap;
+      else diff = a.heat - b.heat;
+      if (diff !== 0) return statsSortDir === 'desc' ? -diff : diff;
+      return a.num - b.num;
+    });
+
+    document.getElementById('statsShownCount').textContent = `目前顯示 ${filtered.length} 個號碼（共 49 個）`;
+
+    document.querySelectorAll('#statsMainTable th.stats-th-sort').forEach(th => {
+      const k = th.dataset.skey;
+      const isSorted = k === statsSortKey;
+      th.classList.toggle('sorted', isSorted);
+      const arrow = th.querySelector('.stats-sort-arrow');
+      if (arrow) arrow.textContent = isSorted ? (statsSortDir === 'desc' ? '▼' : '▲') : '▲▼';
+    });
+
+    const tbody = document.getElementById('statsMainTbody');
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:16px;" class="muted">目前未有活躍熱度 ≥70% 嘅號碼，可先關閉上方「只顯示綠色」開關查看全部 49 個號碼。</td></tr>`;
+    } else {
+      tbody.innerHTML = filtered.map((r, idx) => `
+        <tr>
+          <td class="muted">${idx + 1}</td>
+          <td class="stats-num-cell">${pad2(r.num)}</td>
+          <td class="num">${r.count} 次</td>
+          <td class="num">${statsGapText(r.gap, totalN)}</td>
+          <td class="num">${statsHeatBadgeHtml(r.heat)}</td>
+        </tr>`).join('');
+    }
+
+    const botHi = document.getElementById('statsBotHighlight');
+    const botTitle = document.getElementById('statsBotTableTitle');
+    const botThead = document.getElementById('statsBotThead');
+    const botTbody = document.getElementById('statsBotTbody');
+
+    if (statsBotMode === 'inter') {
+      const perWin = allW.map(w => {
+        const res = statsGetTop10(w);
+        const topSet = new Set(res.top10.map(x => x.num));
+        const countMap = new Map(res.sorted.map(x => [x.num, x.count]));
+        return { w, actualW: res.actualW, topSet, countMap };
+      });
+      const interNums = [];
+      for (let n = 1; n <= 49; n++) {
+        if (perWin.every(pw => pw.topSet.has(n))) interNums.push(n);
+      }
+      const wListStr = allW.join(' / ');
+      const interTitle = `${statsCnNum(allW.length)}期交集出現次數對比`;
+
+      if (interNums.length === 0) {
+        botHi.innerHTML = `<div class="stats-highlight-title">同時入圍近 ${wListStr} 期 Top 10 的號碼（共 0 個）：</div><div class="muted small">呢 ${allW.length} 個期數暫時未有同時入圍 Top 10 嘅重疊號碼。</div>`;
+      } else {
+        botHi.innerHTML = `
+          <div class="stats-highlight-title">同時入圍近 ${wListStr} 期 Top 10 的號碼（共 ${interNums.length} 個）：</div>
+          <div class="stats-inter-balls">${interNums.map(n => `<span class="stats-inter-ball">${pad2(n)}</span>`).join('')}</div>`;
+      }
+
+      botTitle.textContent = interTitle;
+      botThead.innerHTML = `<tr><th>序號</th><th>號碼</th>${allW.map(w => `<th class="num">近 ${w} 期</th>`).join('')}</tr>`;
+      if (interNums.length === 0) {
+        botTbody.innerHTML = `<tr><td colspan="${allW.length + 2}" style="text-align:center; padding:14px;" class="muted">無重疊號碼</td></tr>`;
+      } else {
+        botTbody.innerHTML = interNums.map((n, idx) => `
+          <tr>
+            <td class="muted">${idx + 1}</td>
+            <td class="stats-num-cell">${pad2(n)}</td>
+            ${perWin.map(pw => `<td class="num">${pw.countMap.get(n) || 0} 次</td>`).join('')}
+          </tr>`).join('');
+      }
+    } else {
+      const targetW = typeof statsBotMode === 'number' ? statsBotMode : 30;
+      const { actualW: bW, sorted, top10 } = statsGetTop10(targetW);
+      const maxCount = sorted.length > 0 ? sorted[0].count : 0;
+      const maxItems = sorted.filter(x => x.count === maxCount);
+
+      botHi.innerHTML = `
+        <div class="stats-highlight-title">近 ${bW} 期出現最多號碼（最高 ${maxCount} 次，共 ${maxItems.length} 個並列）：</div>
+        <div class="stats-max-cards">
+          ${maxItems.map(x => `
+            <span class="stats-max-item">
+              <strong style="font-size:1.05em;">${pad2(x.num)}</strong>
+              <span>${x.count} 次</span>
+              <span class="muted">相隔 ${x.gap === 0 ? '0（剛開）' : x.gap + ' 期'}</span>
+              ${statsHeatBadgeHtml(x.heat)}
+            </span>`).join('')}
+        </div>`;
+
+      botTitle.textContent = `近 ${bW} 期 出現次數 Top 10`;
+      botThead.innerHTML = `<tr><th>排名</th><th>號碼</th><th class="num">出現次數</th><th class="num">相隔期數</th><th class="num">活躍熱度 %</th></tr>`;
+      botTbody.innerHTML = top10.map((r, idx) => `
+        <tr>
+          <td class="muted">${idx + 1}</td>
+          <td class="stats-num-cell">${pad2(r.num)}</td>
+          <td class="num">${r.count} 次</td>
+          <td class="num">${statsGapText(r.gap, totalN)}</td>
+          <td class="num">${statsHeatBadgeHtml(r.heat)}</td>
+        </tr>`).join('');
+    }
+  }
+
   function refreshAllViews() {
     updateRangeUI();
     updateDrawBudgetPreview();
     updateTopBadges();
     renderTrend();
+    renderStats();
     renderSavedTickets();
     renderCheckPicker();
     renderHistory();
