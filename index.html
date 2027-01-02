@@ -1094,6 +1094,18 @@
       color: var(--primary);
       margin-bottom: 8px;
     }
+    .stats-tab table {
+      width: 100%;
+      table-layout: auto;
+    }
+    .stats-tab th, .stats-tab td {
+      padding: 7px 5px;
+      vertical-align: middle;
+      text-align: center;
+    }
+    .stats-tab td.num, .stats-tab th.num {
+      text-align: center;
+    }
     .stats-tab .stats-th-sort {
       cursor: pointer;
       user-select: none;
@@ -1102,7 +1114,7 @@
       background: #e2edf3;
     }
     .stats-tab .stats-sort-arrow {
-      font-size: 0.78em;
+      font-size: 0.75em;
       margin-left: 2px;
       opacity: 0.45;
     }
@@ -1112,18 +1124,44 @@
     }
     .stats-tab .stats-num-cell {
       font-weight: 800;
-      font-size: 0.96em;
+      font-size: 1em;
       color: var(--ink);
     }
     /* High-contrast pill badges for 活躍熱度 % */
     .stats-tab .heat-pill {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.86em;
+      font-size: 0.88em;
       line-height: 1.2;
       white-space: nowrap;
+    }
+    /* 手機窄螢幕自適應：確保 5 欄一屏睇晒、左右唔被遮住 */
+    @media (max-width: 520px) {
+      .stats-tab .card {
+        padding: 10px 8px;
+      }
+      .stats-tab table {
+        font-size: clamp(12px, 3.5vw, 15px);
+      }
+      .stats-tab th {
+        white-space: normal;
+        line-height: 1.2;
+        padding: 6px 2px;
+        word-break: keep-all;
+      }
+      .stats-tab td {
+        padding: 7px 2px;
+      }
+      .stats-tab .stats-sort-arrow {
+        margin-left: 1px;
+        font-size: 0.8em;
+      }
+      .stats-tab .heat-pill {
+        padding: 2px 6px;
+        font-size: 0.9em;
+      }
     }
     .stats-tab .heat-pill-high {
       color: #166534 !important;
@@ -1666,10 +1704,10 @@
             <thead>
               <tr>
                 <th>排名</th>
-                <th class="stats-th-sort" data-skey="num" onclick="statsSetSort('num')">號碼<span class="stats-sort-arrow">▲▼</span></th>
-                <th class="num stats-th-sort" data-skey="count" onclick="statsSetSort('count')">出現次數<span class="stats-sort-arrow">▲▼</span></th>
-                <th class="num stats-th-sort" data-skey="gap" onclick="statsSetSort('gap')">相隔期數<span class="stats-sort-arrow">▲▼</span></th>
-                <th class="num stats-th-sort sorted" data-skey="heat" onclick="statsSetSort('heat')">活躍熱度 %<span class="stats-sort-arrow">▼</span></th>
+                <th class="stats-th-sort" data-skey="num" onclick="statsSetSort('num')">號碼<span class="stats-sort-arrow">↕</span></th>
+                <th class="num stats-th-sort" data-skey="count" onclick="statsSetSort('count')">出現<wbr>次數<span class="stats-sort-arrow">↕</span></th>
+                <th class="num stats-th-sort" data-skey="gap" onclick="statsSetSort('gap')">相隔<wbr>期數<span class="stats-sort-arrow">↕</span></th>
+                <th class="num stats-th-sort sorted" data-skey="heat" onclick="statsSetSort('heat')">活躍<wbr>熱度%<span class="stats-sort-arrow">▼</span></th>
               </tr>
             </thead>
             <tbody id="statsMainTbody"></tbody>
@@ -3697,7 +3735,7 @@
   }
 
   function statsGapText(gap, totalN) {
-    if (gap === 0) return '0（剛開）';
+    if (gap === 0) return '0(剛開)';
     if (gap >= totalN) return `${totalN}+ 期`;
     return `${gap} 期`;
   }
@@ -3897,7 +3935,7 @@
       const isSorted = k === statsSortKey;
       th.classList.toggle('sorted', isSorted);
       const arrow = th.querySelector('.stats-sort-arrow');
-      if (arrow) arrow.textContent = isSorted ? (statsSortDir === 'desc' ? '▼' : '▲') : '▲▼';
+      if (arrow) arrow.textContent = isSorted ? (statsSortDir === 'desc' ? '▼' : '▲') : '↕';
     });
 
     const tbody = document.getElementById('statsMainTbody');
@@ -3972,7 +4010,7 @@
         </div>`;
 
       botTitle.textContent = `近 ${bW} 期 出現次數 Top 10`;
-      botThead.innerHTML = `<tr><th>排名</th><th>號碼</th><th class="num">出現次數</th><th class="num">相隔期數</th><th class="num">活躍熱度 %</th></tr>`;
+      botThead.innerHTML = `<tr><th>排名</th><th>號碼</th><th class="num">出現<wbr>次數</th><th class="num">相隔<wbr>期數</th><th class="num">活躍<wbr>熱度%</th></tr>`;
       botTbody.innerHTML = top10.map((r, idx) => `
         <tr>
           <td class="muted">${idx + 1}</td>
